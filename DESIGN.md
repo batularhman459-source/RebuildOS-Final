@@ -235,7 +235,7 @@ No card. Top hairline, 18px vertical padding. Row 1: name (`section-title`) with
 Plain row. Small label (`label`, `ink-muted`; first slot uses `apricot-text`), then the Action. The first slot ("One step forward") uses `section-title` and may carry one supporting line; the other two use `body`. Trailing "Swap" text button.
 
 ### Dock
-Floating at the bottom, 20px from each side. A dark pill with five equal tabs, each an icon over its label: **Today · Plan · Sky · Journal · Details**, the sky in the middle. A goal page counts as Plan, a day page as Journal, Settings (the gear on the sky) as Sky. Active tab: white pill, dark text. No Add button (tasks are added from Today's "Add a task" link or Your plan). Active tab: `ink` pill, white text. Inactive: `ink-secondary`. Hidden on full-screen moments: Check-in, Focus, Day counted, My minimum day, Welcome back, Setup.
+Floating at the bottom, 20px from each side. A dark pill with five equal tabs, each an icon over its label: **Today · Plan · Sky · Journal · Details**, the sky in the middle. A goal page counts as Plan, a day page as Journal, Settings (the gear on the sky) as Sky. Active tab: white pill, dark text. No Add button (tasks are added from Today's "Add a task" link or Your plan). Hidden on full-screen moments: Check-in, Focus, Day counted, My minimum day, Welcome back, Setup.
 
 ### Sheet
 Bottom sheet for quick add, swap and install prompts. `surface`, top radius 28px, grab handle, scrim `rgba(18,17,16,0.38)`. No shadow.
