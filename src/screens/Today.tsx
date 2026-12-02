@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDay } from '../app/day';
 import { useSheets } from '../app/sheets';
 import { startupReady } from '../app/startup';
-import { useNav } from '../app/nav';
 import { weekReviewDue } from '../core/week';
 import { getFocusGoalId, getWeekReviews } from '../data/week';
 import { ActionRow } from '../components/ActionRow';
@@ -90,7 +89,6 @@ export function Today() {
   }, [day]);
   const dayNumber = counts?.dayNumber;
   const navigate = useNavigate();
-  const nav = useNav();
   const undo = useUndo();
   const record = useLiveQuery(async () => (await getDayRecord(day)) ?? null, [day]);
   const small = record?.mode === 'small';
@@ -272,10 +270,6 @@ export function Today() {
                 Edit my minimum
               </button>
             )}
-            <button type="button" className={styles.extraLink} onClick={() => nav.go(`/day/${day}`)}>
-              <Icon name="pen" size={15} />
-              Journal
-            </button>
           </div>
         )}
       </section>

@@ -25,7 +25,7 @@ export function Journal() {
 
   return (
     <div className={styles.screen}>
-      <PageHeader back={{ to: '/sky', label: 'Sky' }} title="Journal" />
+      <PageHeader title="Journal" />
 
       <Section title="Today" subtitle={dayName.format(new Date(`${today}T12:00:00`))}>
         <JournalEditor day={today} label="Today’s journal" />

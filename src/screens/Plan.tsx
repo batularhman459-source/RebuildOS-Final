@@ -69,7 +69,7 @@ export function Plan() {
 
   return (
     <div className={styles.screen}>
-      <PageHeader back={{ to: '/sky', label: 'Sky' }} title="Your plan" />
+      <PageHeader title="Your plan" />
 
       <Section title="Goals" action={active.length > 0 ? { label: 'New goal', onClick: openNewMission } : undefined}>
         {active.length === 0 ? (

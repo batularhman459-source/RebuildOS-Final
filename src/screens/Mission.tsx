@@ -61,7 +61,7 @@ export function Mission() {
   return (
     <div className={styles.screen}>
       <PageHeader
-        back={{ to: '/plan', label: 'Back' }}
+        back={{ to: '/plan', label: 'Plan' }}
         title={mission.title}
         right={
           <button type="button" className={own.editButton} onClick={() => setEditing(true)}>

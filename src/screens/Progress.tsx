@@ -62,7 +62,7 @@ export function Progress() {
 
   return (
     <div className={styles.screen}>
-      <PageHeader back={{ to: '/sky', label: 'Sky' }} title="Details" />
+      <PageHeader title="Details" />
 
       <Link to="/week" className={own.planCard}>
         <span className={`${own.planIcon} ${own.planIconDark}`}>

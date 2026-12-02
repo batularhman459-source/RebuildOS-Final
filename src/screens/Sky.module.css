@@ -121,48 +121,10 @@
   color: var(--on-stage-muted);
 }
 
-.spacer {
-  height: var(--space-4);
-}
 
-.week {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  margin-bottom: 10px;
-  padding: 0 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--on-stage);
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-}
 
-.week span {
-  flex: 1;
-}
 
-.links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
 
-.linkButton {
-  display: grid;
-  place-items: center;
-  min-height: 52px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--on-stage);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .todayStar {

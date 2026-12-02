@@ -3,7 +3,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
-  margin-top: calc(-1 * var(--space-4));
+}
+
+/* A page with a back button starts a little higher, so titles line up across tabs. */
+.header:has(> .back) {
+  margin-top: calc(-1 * var(--space-4) - var(--touch-min) + var(--space-4));
 }
 
 .back {

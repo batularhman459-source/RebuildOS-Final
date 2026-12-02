@@ -15,11 +15,13 @@ export type NavDirection = 'forward' | 'back' | 'fade';
 /** Full-screen moments: they fade in and out instead of sliding. */
 const MOMENTS = ['/checkin', '/done', '/focus', '/minimum', '/week', '/welcome', '/setup', '/close'];
 
-/** How deep a page sits: tabs 0, pages from the sky 1, a goal or a day 2. Moments have none. */
+/** The five tabs. */
+const TABS = ['/', '/plan', '/sky', '/journal', '/progress'];
+
+/** How deep a page sits: tabs 0, pages below a tab (a goal, a day, Settings) 1. Moments have none. */
 export function depthOf(path: string): number | undefined {
   if (MOMENTS.some((p) => path.startsWith(p))) return undefined;
-  if (path === '/' || path === '/sky') return 0;
-  if (path.startsWith('/goal/') || path.startsWith('/day/')) return 2;
+  if (TABS.includes(path)) return 0;
   return 1;
 }
 
@@ -36,6 +38,7 @@ export function parentOf(path: string): string {
   if (path.startsWith('/day/')) return '/journal';
   return '/sky';
 }
+
 
 type StartViewTransition = (update: () => Promise<void>) => { finished: Promise<void> };
 

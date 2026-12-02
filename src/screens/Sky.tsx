@@ -96,19 +96,7 @@ export function Sky() {
               <span>Tap a star to open that day · drag to move it</span>
             </p>
 
-            <div className={styles.spacer} />
 
-            <div className={styles.links}>
-              <Link to="/journal" className={styles.linkButton}>
-                Journal
-              </Link>
-              <Link to="/plan" className={styles.linkButton}>
-                Your plan
-              </Link>
-              <Link to="/progress" className={styles.linkButton}>
-                Details
-              </Link>
-            </div>
           </>
         )}
       </div>

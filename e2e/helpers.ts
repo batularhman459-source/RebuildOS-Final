@@ -134,16 +134,14 @@ export function alsoToday(page: Page) {
   return page.getByRole('region', { name: 'Also today' });
 }
 
-/** Your plan opens from the sky. */
+/** Your plan is a tab. */
 export async function openPlan(page: Page): Promise<void> {
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sky' }).click();
-  await page.getByRole('link', { name: 'Your plan' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Plan' }).click();
   await expect(page.getByRole('heading', { name: 'Your plan' })).toBeVisible();
 }
 
-/** Details (the numbers, backup, appearance) open from the sky. */
+/** Details (the numbers) is a tab. */
 export async function openDetails(page: Page): Promise<void> {
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sky' }).click();
-  await page.getByRole('link', { name: 'Details' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Details' }).click();
   await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible();
 }

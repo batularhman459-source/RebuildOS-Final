@@ -1,29 +1,45 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 import styles from './Dock.module.css';
 
-/** Your plan, Details, the journal, settings and goal pages are reached from the sky. */
-const UNDER_SKY = ['/sky', '/progress', '/plan', '/goal/', '/journal', '/day/', '/settings'];
-/** Screens that are dark all the way down get the dark dock. */
-const DARK = ['/', '/sky'];
+interface Tab {
+  to: string;
+  label: string;
+  icon: IconName;
+  /** Other pages that belong to this tab (a goal under Plan, a day under Journal…). */
+  also?: string[];
+}
 
-/** Floating dock: two tabs, Today and Sky. Hidden on full-screen moments. See DESIGN.md §6 Dock. */
+/** Five tabs with the sky in the middle. Settings and goal/day pages sit under their tab. */
+const TABS: Tab[] = [
+  { to: '/', label: 'Today', icon: 'today' },
+  { to: '/plan', label: 'Plan', icon: 'plan', also: ['/goal/'] },
+  { to: '/sky', label: 'Sky', icon: 'sparkle', also: ['/settings'] },
+  { to: '/journal', label: 'Journal', icon: 'pen', also: ['/day/'] },
+  { to: '/progress', label: 'Details', icon: 'progress' },
+];
+
+function isOn(tab: Tab, pathname: string): boolean {
+  if (tab.to === '/') return pathname === '/';
+  return pathname.startsWith(tab.to) || (tab.also ?? []).some((p) => pathname.startsWith(p));
+}
+
+/** Floating dock. Hidden on full-screen moments. See DESIGN.md §6 Dock. */
 export function Dock() {
   const { pathname } = useLocation();
-  const dark = DARK.includes(pathname);
-  const onSky = UNDER_SKY.some((p) => pathname.startsWith(p));
 
   return (
-    <nav className={`${styles.dock} ${dark ? styles.dark : ''}`} aria-label="Main">
+    <nav className={styles.dock} aria-label="Main">
       <div className={styles.tabs}>
-        <NavLink to="/" end className={({ isActive }) => `${styles.tab} ${isActive ? styles.active : ''}`}>
-          <Icon name="today" size={20} />
-          <span>Today</span>
-        </NavLink>
-        <NavLink to="/sky" className={() => `${styles.tab} ${onSky ? styles.active : ''}`} aria-current={onSky ? 'page' : undefined}>
-          <Icon name="sparkle" size={20} />
-          <span>Sky</span>
-        </NavLink>
+        {TABS.map((tab) => {
+          const on = isOn(tab, pathname);
+          return (
+            <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={() => `${styles.tab} ${on ? styles.active : ''}`} aria-current={on ? 'page' : undefined}>
+              <Icon name={tab.icon} size={20} />
+              <span>{tab.label}</span>
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );
