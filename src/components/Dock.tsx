@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import styles from './Dock.module.css';
 
@@ -10,12 +10,11 @@ interface Tab {
   also?: string[];
 }
 
-/** Five tabs with the sky in the middle. Settings and goal/day pages sit under their tab. */
+/** Four tabs. The Sky tab also holds the journal (and a day, and Settings); a goal sits under Plan. */
 const TABS: Tab[] = [
   { to: '/', label: 'Today', icon: 'today' },
   { to: '/plan', label: 'Plan', icon: 'plan', also: ['/goal/'] },
-  { to: '/sky', label: 'Sky', icon: 'sparkle', also: ['/settings'] },
-  { to: '/journal', label: 'Journal', icon: 'pen', also: ['/day/'] },
+  { to: '/sky', label: 'Sky', icon: 'sparkle', also: ['/journal', '/day/', '/settings'] },
   { to: '/progress', label: 'Details', icon: 'progress' },
 ];
 
@@ -34,10 +33,10 @@ export function Dock() {
         {TABS.map((tab) => {
           const on = isOn(tab, pathname);
           return (
-            <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={() => `${styles.tab} ${on ? styles.active : ''}`} aria-current={on ? 'page' : undefined}>
+            <Link key={tab.to} to={tab.to} className={`${styles.tab} ${on ? styles.active : ''}`} aria-current={on ? 'page' : undefined}>
               <Icon name={tab.icon} size={20} />
               <span>{tab.label}</span>
-            </NavLink>
+            </Link>
           );
         })}
       </div>

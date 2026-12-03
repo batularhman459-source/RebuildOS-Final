@@ -254,14 +254,20 @@ test('close for today from Day counted, and open it again', async ({ page }) => 
   await expect(stageTitle(page)).toHaveText('That’s done.');
 });
 
-test('five tabs, the sky in the middle; goals and days sit under their tab', async ({ page }) => {
+test('four tabs; the Sky tab holds your stars and your journal', async ({ page }) => {
   await openApp(page);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link')).toHaveText(['Today', 'Plan', 'Sky', 'Journal', 'Details']);
+  await expect(nav.getByRole('link')).toHaveText(['Today', 'Plan', 'Sky', 'Details']);
   await openPlan(page);
   await expect(nav.getByRole('link', { name: 'Plan' })).toHaveAttribute('aria-current', 'page');
-  await nav.getByRole('link', { name: 'Journal' }).click();
+  // Sky ↔ Journal inside the Sky tab.
+  await nav.getByRole('link', { name: 'Sky' }).click();
+  const sw = page.getByRole('navigation', { name: 'Sky or journal' });
+  await sw.getByRole('link', { name: 'Journal' }).click();
   await expect(page.getByRole('heading', { name: 'Journal', level: 1 })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Sky' })).toHaveAttribute('aria-current', 'page');
+  await sw.getByRole('link', { name: 'Sky' }).click();
+  await expect(page).toHaveURL(/\/sky$/);
   await openDetails(page);
   await expect(nav.getByRole('link', { name: 'Details' })).toHaveAttribute('aria-current', 'page');
   // Settings sits under the sky, with a way back.
@@ -466,8 +472,9 @@ test('journal: write about today, find it again, and open a day from a star', as
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await keepGoing(page);
 
-  // The Journal tab: today's page, with prompts.
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Journal' }).click();
+  // The journal lives in the Sky tab: today's page, with prompts.
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sky' }).click();
+  await page.getByRole('navigation', { name: 'Sky or journal' }).getByRole('link', { name: 'Journal' }).click();
   await expect(page.getByRole('heading', { name: 'Journal', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'What went well today?' }).click();
   await page.getByLabel('Today’s journal').fill('Wrote the landing page before lunch.');

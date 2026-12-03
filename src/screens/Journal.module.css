@@ -60,3 +60,9 @@
   line-height: 1.45;
   color: var(--ink-secondary);
 }
+
+/* Same place as on the sky, so switching between the two feels like one screen. */
+.top {
+  margin-top: -28px;
+  margin-bottom: calc(-1 * var(--space-2));
+}

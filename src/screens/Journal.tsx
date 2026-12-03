@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useDay } from '../app/day';
 import { JournalEditor } from '../components/JournalEditor';
 import { PageHeader } from '../components/PageHeader';
+import { SkySwitch } from '../components/SkySwitch';
 import { Section } from '../components/Section';
 import { groupByMonth, snippet } from '../core/journal';
 import { APP_LOCALE } from '../core/locale';
@@ -25,6 +26,9 @@ export function Journal() {
 
   return (
     <div className={styles.screen}>
+      <div className={own.top}>
+        <SkySwitch />
+      </div>
       <PageHeader title="Journal" />
 
       <Section title="Today" subtitle={dayName.format(new Date(`${today}T12:00:00`))}>

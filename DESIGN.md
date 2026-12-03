@@ -235,7 +235,7 @@ No card. Top hairline, 18px vertical padding. Row 1: name (`section-title`) with
 Plain row. Small label (`label`, `ink-muted`; first slot uses `apricot-text`), then the Action. The first slot ("One step forward") uses `section-title` and may carry one supporting line; the other two use `body`. Trailing "Swap" text button.
 
 ### Dock
-Floating at the bottom, 20px from each side. A dark pill with five equal tabs, each an icon over its label: **Today · Plan · Sky · Journal · Details**, the sky in the middle. A goal page counts as Plan, a day page as Journal, Settings (the gear on the sky) as Sky. Active tab: white pill, dark text. No Add button (tasks are added from Today's "Add a task" link or Your plan). Hidden on full-screen moments: Check-in, Focus, Day counted, My minimum day, Welcome back, Setup.
+Floating at the bottom, 20px from each side. A dark pill with four equal tabs, each an icon over its label: **Today · Plan · Sky · Details**. The Sky tab holds two views, switched at the top: **Sky | Journal** (a star is a day you can write about). A goal page counts as Plan; a day page, the journal and Settings (the gear on the sky) count as Sky. Active tab: white pill, dark text. No Add button (tasks are added from Today's "Add a task" link or Your plan). Hidden on full-screen moments: Check-in, Focus, Day counted, My minimum day, Welcome back, Setup.
 
 ### Sheet
 Bottom sheet for quick add, swap and install prompts. `surface`, top radius 28px, grab handle, scrim `rgba(18,17,16,0.38)`. No shadow.
@@ -298,7 +298,7 @@ Since the beta audit RebuildOS is **one dark design everywhere**: every page sit
 
 ### Navigation
 
-- **Tab pages** (Your plan, Journal, Details) have just their title. **Pages below a tab** (a goal, a day, Settings) have one back button as text above the title (“‹ Plan”, “‹ Back”, “‹ Sky”; `PageHeader`). It returns to where you came from.
+- **Tab pages** (Your plan, Sky / Journal, Details) have just their title. **Pages below a tab** (a goal, a day, Settings) have one back button as text above the title (“‹ Plan”, “‹ Back”, “‹ Sky”; `PageHeader`). It returns to where you came from.
 - **Full-screen moments** (check-in, Focus, Day counted, weekly check-in, minimum editor, setup) use a round ✕ to close, and a round ‹ for the previous step inside them.
 - Going deeper slides the new page in from the right; going back slides it away (Safari View Transitions, `src/app/nav.tsx`); tabs and moments cross-fade. The tab bar stays still.
 - From the home screen, swiping from the left edge goes back (iOS gives web apps no gesture of its own).

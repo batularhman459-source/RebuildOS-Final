@@ -20,7 +20,7 @@ _Status: V1.1 built, V2 in progress. **The V2 direction below supersedes everyth
 
 **Beta audit fixes** (see the audit page): one dark design everywhere (no light/dark switch); dark launch screens; the sky fits small iPhones; one back button style, sliding pages and edge-swipe back; adding a task is name + goal with the rest behind “More options”; Undo for Done and deletes; the goal page redone; the first star and milestones (7, 30, 50, 100, 365) get their own moment; each month in the sky is its own constellation with its name; Share your sky as a picture; data safety (home-screen warning and last backup in Settings, a backup reminder on Today once there are 5+ stars, never more than weekly); the home-screen prompt now comes after a day counts and talks about keeping the sky safe; Send feedback in Settings (via the share sheet, no server).
 
-**Five tabs** (after the beta audit): Today · Plan · Sky · Journal · Details, the sky in the middle. Settings is the gear on the sky.
+**Four tabs:** Today · Plan · Sky · Details. The Sky tab has a **Sky | Journal** switch at the top, so stars and the journal live together. Settings is the gear on the sky.
 
 **Waiting on a server (needs the owner's Cloudflare account):** a private usage counter for the beta, and the morning reminder (web push, home-screen app only).
 
