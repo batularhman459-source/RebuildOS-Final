@@ -450,15 +450,24 @@ function RoughDay({ record, actions, onAllDone }: { record: DayRecord; actions: 
   const doneCount = items.filter((a) => a.state === 'done').length;
   const allDone = items.length > 0 && doneCount === items.length;
   const fired = useRef(allDone);
+  // The latest callback, so re-renders (new callback each time) don't cancel the moment.
+  const latest = useRef(onAllDone);
+  latest.current = onAllDone;
 
   useEffect(() => {
-    if (allDone && !fired.current) {
-      fired.current = true;
-      const t = setTimeout(onAllDone, 650);
-      return () => clearTimeout(t);
+    if (!allDone) {
+      fired.current = false;
+      return;
     }
-    if (!allDone) fired.current = false;
-  }, [allDone, onAllDone]);
+    if (fired.current) return;
+    fired.current = true;
+    const t = setTimeout(() => latest.current(), 650);
+    return () => {
+      clearTimeout(t);
+      // Unticked again before it fired: allow it next time.
+      fired.current = false;
+    };
+  }, [allDone]);
 
   return (
     <motion.div className={styles.rough} {...enter}>
