@@ -302,6 +302,7 @@ Since the beta audit RebuildOS is **one dark design everywhere**: every page sit
 - **Full-screen moments** (check-in, Focus, Day counted, weekly check-in, minimum editor, setup) use a round ✕ to close, and a round ‹ for the previous step inside them.
 - Going deeper slides the new page in from the right; going back slides it away (Safari View Transitions, `src/app/nav.tsx`); tabs and moments cross-fade. The tab bar stays still.
 - From the home screen, swiping from the left edge goes back (iOS gives web apps no gesture of its own).
+- **Feel** (phase 1): the star from Day counted flies into its place in the sky and the count ticks up as it lands; soft sounds made in code (a tick, a “done”, a chime when the day counts; Settings → Preferences → Sounds); swipe a task right to complete it, left to delete it (Undo); hold the grip and drag to reorder goals and a goal's tasks (the order is the order suggestions follow).
 - **Undo**: a short bar above the tab bar after deleting a task, habit or goal, and after Done when the day had already counted; Day counted itself offers “Tapped Done by mistake? Undo”.
 
 ## 11. Do and don't

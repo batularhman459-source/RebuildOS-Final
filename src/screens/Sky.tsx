@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useNav } from '../app/nav';
 import { useDay } from '../app/day';
 import { dayKey } from '../core/day';
@@ -10,6 +10,7 @@ import { buildSky, monthCentres, nearestNode, neighbours, SKY_REST, STAR_SIZE, s
 import { APP_LOCALE } from '../core/locale';
 import { shareSky } from '../data/shareSky';
 import { SkySwitch } from '../components/SkySwitch';
+import { Star } from '../components/Star';
 import type { DayKey, Feeling } from '../core/types';
 import { db } from '../data/db';
 import styles from './Sky.module.css';
@@ -35,7 +36,9 @@ const STAR_PATH = 'M12 2C12.6 8.2 15.8 11.4 22 12C15.8 12.6 12.6 15.8 12 22C11.4
  */
 export function Sky() {
   const today = useDay();
-  const current = useRef<{ sky: SkyModel; width: number; height: number } | null>(null);
+  const arrived = (useLocation().state as { arrived?: { x: number; y: number; size: number } } | null)?.arrived;
+  const [landed, setLanded] = useState(!arrived);
+  const current = useRef<{ sky: SkyModel; width: number; height: number; box: HTMLDivElement | null } | null>(null);
   const data = useLiveQuery(async () => {
     const [actions, sessions, checks, days] = await Promise.all([
       db.actions.toArray(),
@@ -79,8 +82,8 @@ export function Sky() {
               </Link>
               <SkySwitch />
               <p className={styles.count}>
-                <span className={styles.number}>{data.active.size}</span>
-                <span>{data.active.size === 1 ? 'day counted' : 'days counted'}</span>
+                <span className={`${styles.number} ${arrived && landed ? styles.bump : ''}`}>{landed ? data.active.size : Math.max(0, data.active.size - 1)}</span>
+                <span>{(landed ? data.active.size : data.active.size - 1) === 1 ? 'day counted' : 'days counted'}</span>
               </p>
               <p className={styles.lead}>
                 {data.active.size === 0
@@ -91,7 +94,8 @@ export function Sky() {
               </p>
             </motion.header>
 
-            <SkyGraph today={today} active={data.active} feelings={data.feelings} since={data.since} onReady={(v) => (current.current = v)} />
+            <SkyGraph today={today} active={data.active} feelings={data.feelings} since={data.since} todayShown={landed} onReady={(v) => (current.current = v)} />
+            {arrived && !landed && <FlyingStar from={arrived} target={current} onLand={() => setLanded(true)} />}
 
             <p className={styles.legend}>
               <span>Tap a star to open that day · drag to move it</span>
@@ -106,14 +110,16 @@ export function Sky() {
 }
 
 interface GraphProps {
-  onReady: (v: { sky: SkyModel; width: number; height: number }) => void;
+  onReady: (v: { sky: SkyModel; width: number; height: number; box: HTMLDivElement | null }) => void;
+  /** False while today's star is still flying in from Day counted. */
+  todayShown: boolean;
   today: DayKey;
   active: ReadonlySet<DayKey>;
   feelings: ReadonlyMap<DayKey, Feeling>;
   since: DayKey;
 }
 
-function SkyGraph({ today, active, feelings, since, onReady }: GraphProps) {
+function SkyGraph({ today, active, feelings, since, onReady, todayShown }: GraphProps) {
   const box = useRef<HTMLDivElement>(null);
   const stars = useRef<(HTMLSpanElement | null)[]>([]);
   const lines = useRef<(SVGLineElement | null)[]>([]);
@@ -193,7 +199,7 @@ function SkyGraph({ today, active, feelings, since, onReady }: GraphProps) {
   }
 
   useEffect(() => {
-    if (sky) onReady({ sky, width, height: HEIGHT });
+    if (sky) onReady({ sky, width, height: HEIGHT, box: box.current });
   }, [sky, width, HEIGHT, onReady]);
 
   useEffect(() => {
@@ -288,7 +294,12 @@ function SkyGraph({ today, active, feelings, since, onReady }: GraphProps) {
             const size = STAR_SIZE[n.kind] + (n.today && n.kind !== 'none' ? 8 : 0);
             return (
               <span key={n.day} ref={(el) => void (stars.current[i] = el)} className={styles.star} style={{ width: size, height: size }} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width={size} height={size} className={n.today && n.kind !== 'none' ? styles.todayStar : undefined}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width={size}
+                  height={size}
+                  className={n.today && n.kind !== 'none' ? (todayShown ? styles.todayStar : styles.todayHidden) : undefined}
+                >
                   <path d={STAR_PATH} fill={n.today && n.kind !== 'none' ? '#FFE3CC' : FILL[n.kind]} />
                 </svg>
               </span>
@@ -296,6 +307,65 @@ function SkyGraph({ today, active, feelings, since, onReady }: GraphProps) {
           })}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * The star from Day counted flies into its place in the sky. It follows today's star while
+ * the sky is still settling (a short, finite animation), then hands over to it.
+ */
+function FlyingStar({
+  from,
+  target,
+  onLand,
+}: {
+  from: { x: number; y: number; size: number };
+  target: { current: { sky: SkyModel; box: HTMLDivElement | null } | null };
+  onLand: () => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const landRef = useRef(onLand);
+  landRef.current = onLand;
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      landRef.current();
+      return;
+    }
+    const WAIT = 350;
+    const FLY = 1000;
+    const start = performance.now();
+    let raf = 0;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const frame = (now: number) => {
+      const node = el.current;
+      const t = target.current;
+      const todayNode = t?.sky.nodes.find((n) => n.today);
+      const rect = t?.box?.getBoundingClientRect();
+      if (!node) return;
+      const elapsed = now - start;
+      const p = Math.min(1, Math.max(0, (elapsed - WAIT) / FLY));
+      const k = ease(p);
+      const toX = rect && todayNode ? rect.left + todayNode.x : from.x;
+      const toY = rect && todayNode ? rect.top + todayNode.y : from.y;
+      const size = from.size + (26 - from.size) * k;
+      const x = from.x + (toX - from.x) * k;
+      const y = from.y + (toY - from.y) * k - Math.sin(Math.PI * k) * 60;
+      node.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0)`;
+      node.style.width = `${size}px`;
+      node.style.height = `${size}px`;
+      if (p < 1) raf = requestAnimationFrame(frame);
+      else landRef.current();
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [from, target]);
+
+  return (
+    <div ref={el} className={styles.flying} aria-hidden="true">
+      <Star size={104} variant="gradient" />
     </div>
   );
 }

@@ -21,6 +21,9 @@ import type { Action, FocusSession, Mission } from '../core/types';
 import { moveToToday } from '../data/actions';
 import { db } from '../data/db';
 import { PageHeader } from '../components/PageHeader';
+import { Reorderable } from '../components/Reorderable';
+import { reorderMissions } from '../data/missions';
+import type { ReactNode } from 'react';
 import styles from './Screen.module.css';
 import own from './Plan.module.css';
 
@@ -80,13 +83,18 @@ export function Plan() {
             action={{ label: 'New goal', onClick: openNewMission }}
           />
         ) : (
-          <div className={own.goalCards}>
-            {active.map((m) => (
-              <Card key={m.id} className={own.goalCard}>
-                <MissionSection mission={m} actions={data.actions} sessions={data.sessions} />
+          <Reorderable
+            as="div"
+            items={active}
+            className={own.goalCards}
+            onReorder={(ids) => reorderMissions(ids)}
+            label={(m) => `Move ${m.title}`}
+            render={(m, handle) => (
+              <Card className={own.goalCard}>
+                <MissionSection mission={m} actions={data.actions} sessions={data.sessions} handle={active.length > 1 ? handle : undefined} />
               </Card>
-            ))}
-          </div>
+            )}
+          />
         )}
       </Section>
 
@@ -166,7 +174,7 @@ export function Plan() {
   );
 }
 
-function MissionSection({ mission, actions, sessions }: { mission: Mission; actions: Action[]; sessions: FocusSession[] }) {
+function MissionSection({ mission, actions, sessions, handle }: { mission: Mission; actions: Action[]; sessions: FocusSession[]; handle?: ReactNode }) {
   const { openAdd } = useSheets();
   const next = nextAction(mission.id, actions);
   const stats = missionStats(mission.id, actions, sessions);
@@ -174,10 +182,13 @@ function MissionSection({ mission, actions, sessions }: { mission: Mission; acti
 
   return (
     <div className={own.mission}>
-      <Link to={`/goal/${mission.id}`} className={own.missionHead}>
-        <span className={own.missionTitle}>{mission.title}</span>
-        {meta && <span className={own.missionMeta}>{meta}</span>}
-      </Link>
+      <div className={own.missionTop}>
+        <Link to={`/goal/${mission.id}`} className={own.missionHead}>
+          <span className={own.missionTitle}>{mission.title}</span>
+          {meta && <span className={own.missionMeta}>{meta}</span>}
+        </Link>
+        {handle}
+      </div>
       <GoalProgressBar progress={goalProgress(mission, actions)} />
       {next ? (
         <div className={own.nextRow}>

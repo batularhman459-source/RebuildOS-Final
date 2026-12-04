@@ -24,6 +24,7 @@ import { backupNudgeDue, dismissBackupNudge, getBackupNudgeInputs } from '../dat
 import { saveBackup } from '../data/backup';
 import { acceptSuggestion, checkIn, markCounted, recordSmallWin, swapMain, undoDone, type DoneInfo } from '../data/checkin';
 import { useUndo } from '../app/undo';
+import { play } from '../app/sound';
 import { doneThisWeek, isDoneOn, showsToday, weekStart } from '../core/habits';
 import { Icon } from '../components/Icon';
 import { reopenDay } from '../data/closeDay';
@@ -235,7 +236,10 @@ export function Today() {
                   className={`${styles.habitChip} ${done ? styles.habitDone : ''}`}
                   aria-pressed={done}
                   aria-label={`${done ? 'Untick' : 'Tick'} ${habit.title}${meta ? `, ${meta}` : ''}`}
-                  onClick={() => void toggleHabit(habit.id, day)}
+                  onClick={() => {
+                    if (!done) play('tick');
+                    void toggleHabit(habit.id, day);
+                  }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={done ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14'} />
@@ -330,6 +334,7 @@ function MainAction({ action, missionTitle, okay, canSwap, onSwap, onDone }: Mai
           className={styles.stagePrimary}
           disabled={busy}
           onClick={async () => {
+            play('done');
             setBusy(true);
             await onDone();
             setBusy(false);
@@ -495,7 +500,10 @@ function RoughDay({ record, actions, onAllDone }: { record: DayRecord; actions: 
               <button
                 type="button"
                 className={`${styles.roughItem} ${done ? styles.roughDone : ''}`}
-                onClick={() => void (done ? reopenAction(a.id) : completeAction(a.id))}
+                onClick={() => {
+                  if (!done) play('tick');
+                  void (done ? reopenAction(a.id) : completeAction(a.id));
+                }}
                 aria-pressed={done}
                 aria-label={`${a.title}${done ? ', done' : ''}`}
               >

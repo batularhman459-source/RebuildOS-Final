@@ -14,7 +14,8 @@ import { formatDuration } from '../core/focus';
 import { formatShortDay } from '../core/locale';
 import { doneActions, missionStats, openActions } from '../core/missions';
 import type { Action, Mission as MissionRecord } from '../core/types';
-import { moveToToday } from '../data/actions';
+import { moveToToday, reorderActions } from '../data/actions';
+import { Reorderable } from '../components/Reorderable';
 import { db } from '../data/db';
 import { startFocus } from '../data/focus';
 import { deleteMission, restoreMission, setGoalMeasure, setMissionStatus, updateGoalProgress, updateMission } from '../data/missions';
@@ -143,11 +144,13 @@ export function Mission() {
             </h2>
           )}
           {rest.length > 0 && (
-            <ul className={own.list}>
-              {rest.map((a) => (
-                <ActionRow key={a.id} action={a} meta={a.state === 'today' ? 'Today' : undefined} />
-              ))}
-            </ul>
+            <Reorderable
+              items={rest}
+              className={own.list}
+              onReorder={(ids) => reorderActions(ids)}
+              label={(a) => `Move ${a.title}`}
+              render={(a, handle) => <ActionRow action={a} meta={a.state === 'today' ? 'Today' : undefined} handle={handle} bare />}
+            />
           )}
           <button type="button" className={own.addRow} onClick={() => openAdd('later', mission.id)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

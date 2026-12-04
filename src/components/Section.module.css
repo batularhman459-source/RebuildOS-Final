@@ -46,6 +46,7 @@
 
 /* Soft grouped card: white on the warm canvas, a hairline, no shadow. */
 .card {
+  --row-bg: var(--surface);
   background: var(--surface);
   border: 1px solid var(--hairline-frosted);
   border-radius: var(--radius-lg);

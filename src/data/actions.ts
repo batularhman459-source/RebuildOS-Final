@@ -147,6 +147,14 @@ export async function deleteAction(id: string): Promise<void> {
   });
 }
 
+/** New order for some tasks (the list as shown, top first). Suggestions follow this order. */
+export async function reorderActions(ids: string[]): Promise<void> {
+  const t = now();
+  await db.transaction('rw', db.actions, async () => {
+    for (const [i, id] of ids.entries()) await db.actions.update(id, { sortOrder: t + i, updatedAt: t });
+  });
+}
+
 /** Undo a delete. */
 export async function restoreAction(id: string): Promise<void> {
   await db.transaction('rw', db.actions, async () => {

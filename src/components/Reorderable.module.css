@@ -1,0 +1,27 @@
+.group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  list-style: none;
+}
+
+.grip {
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin-right: -10px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  touch-action: none;
+  cursor: grab;
+}
+
+.grip:active {
+  transform: none;
+  cursor: grabbing;
+}

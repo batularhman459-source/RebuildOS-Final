@@ -20,6 +20,7 @@ import type { Action, FocusSession } from '../core/types';
 import { completeAction } from '../data/actions';
 import { markCounted, recordSmallWin, type DoneInfo } from '../data/checkin';
 import { dayKey } from '../core/day';
+import { play } from '../app/sound';
 import { db } from '../data/db';
 import { adjustSession, finishFocus, getActiveSession, pauseFocus, resumeFocus, setTarget } from '../data/focus';
 import { useNow } from '../data/useNow';
@@ -201,6 +202,7 @@ function FinishView({ finished, onDone }: { finished: Finished; onDone: (done?: 
   const [checkedLong, setCheckedLong] = useState(ms < LONG_SESSION_MS);
 
   async function done() {
+    play('done');
     const day = dayKey(new Date());
     // The smaller version done: an okay-day win; the task itself stays open for a better day.
     if (session.smaller) await recordSmallWin(day, action.id, action.smaller ?? action.title);

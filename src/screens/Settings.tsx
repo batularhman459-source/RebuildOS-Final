@@ -1,6 +1,7 @@
 import { PageHeader } from '../components/PageHeader';
 import { YourData } from '../components/YourData';
 import { Feedback } from '../components/Feedback';
+import { Preferences } from '../components/Preferences';
 import { Star } from '../components/Star';
 import styles from './Screen.module.css';
 import own from './Settings.module.css';
@@ -13,6 +14,8 @@ export function Settings() {
   return (
     <div className={styles.screen}>
       <PageHeader back={{ to: '/sky', label: 'Sky' }} title="Settings" />
+
+      <Preferences />
 
       <YourData />
 

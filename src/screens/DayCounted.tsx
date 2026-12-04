@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { motion, type Variants } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { milestoneFor } from '../core/milestones';
 import { markInstallPromptDue } from '../data/install';
 import { isInstalled } from '../data/storage';
+import { play } from '../app/sound';
 import { undoDone, type DoneInfo } from '../data/checkin';
 import { useDay } from '../app/day';
 import { Stage } from '../components/Stage';
@@ -39,6 +40,7 @@ export function DayCounted() {
   const day = useDay();
   const navigate = useNavigate();
   const done = (useLocation().state as { done?: DoneInfo } | null)?.done;
+  const starRef = useRef<HTMLDivElement>(null);
   const data = useLiveQuery(async () => {
     const [actions, sessions, checks, days] = await Promise.all([
       db.actions.toArray(),
@@ -57,6 +59,9 @@ export function DayCounted() {
   // A good moment to suggest the home screen (it also keeps the sky safe); shown back on Today.
   useEffect(() => {
     if (!isInstalled()) void markInstallPromptDue();
+    // The chime lands with the star.
+    const t = window.setTimeout(() => play('counted'), 250);
+    return () => window.clearTimeout(t);
   }, []);
 
   async function close() {
@@ -68,7 +73,7 @@ export function DayCounted() {
     <div className={styles.root}>
       <Stage glowTop="38%" aria-label="Day counted">
         <div className={styles.spacer} />
-        <motion.div initial={{ opacity: 0, scale: 0.3, rotate: -30 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.8, ease: pop, delay: 0.1 }}>
+        <motion.div ref={starRef} initial={{ opacity: 0, scale: 0.3, rotate: -30 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.8, ease: pop, delay: 0.1 }}>
           <Star size={104} variant="gradient" />
         </motion.div>
         <motion.h1 className={styles.title} initial="hidden" animate="show" custom={0.3} variants={rise}>
@@ -112,7 +117,15 @@ export function DayCounted() {
         )}
         <div className={styles.spacerLarge} />
         <motion.div className={styles.buttons} initial="hidden" animate="show" custom={0.7} variants={rise}>
-          <button type="button" className={styles.primary} onClick={() => navigate('/sky', { replace: true })}>
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => {
+              // The star flies from here into the sky (see Sky.tsx).
+              const r = starRef.current?.getBoundingClientRect();
+              navigate('/sky', { replace: true, state: r ? { arrived: { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width } } : undefined });
+            }}
+          >
             Add it to your sky
           </button>
           <button type="button" className={styles.secondary} onClick={() => void close()}>

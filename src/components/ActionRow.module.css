@@ -95,3 +95,66 @@
   align-items: center;
   gap: 4px;
 }
+
+/* ── Swipe to complete / delete ─────────────────────────── */
+
+.swipeRow {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.front {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--row);
+  /* Same colour as what the row sits on (a card sets --row-bg). */
+  background: var(--row-bg, var(--canvas));
+  will-change: transform;
+}
+
+.revealRight,
+.revealLeft {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    background-color 160ms ease;
+}
+
+.revealRight {
+  justify-content: flex-start;
+  background: rgba(238, 125, 82, 0.35);
+  color: var(--ink);
+}
+
+.revealLeft {
+  justify-content: flex-end;
+  background: rgba(194, 54, 31, 0.45);
+  color: var(--ink);
+}
+
+.swipeRow[data-swipe='right'] .revealRight,
+.swipeRow[data-swipe='left'] .revealLeft {
+  opacity: 1;
+}
+
+.swipeRow[data-swipe='right'][data-armed='yes'] .revealRight {
+  background: var(--apricot);
+  color: var(--stage);
+}
+
+.swipeRow[data-swipe='left'][data-armed='yes'] .revealLeft {
+  background: #c2361f;
+}

@@ -571,3 +571,75 @@ test('the sky can be shared and shows its months', async ({ page }) => {
   expect((await download).suggestedFilename()).toBe('my-sky.png');
 });
 
+test('swipe a task right to complete it, left to delete it (with Undo)', async ({ page }) => {
+  await openApp(page);
+  await addFirstAction(page, 'Write landing page copy');
+  await quickAdd(page, 'Email the tutor');
+  await quickAdd(page, 'Call the dentist');
+  const swipe = async (title: string, dx: number) => {
+    const row = page.getByRole('button', { name: title, exact: true });
+    const box = (await row.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 40, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40 + dx, y, { steps: 12 });
+    await page.mouse.up();
+  };
+  await swipe('Email the tutor', 160);
+  await expect(page.getByRole('button', { name: 'Mark Email the tutor as not done' })).toBeVisible();
+  await page.waitForTimeout(500); // the done task slides to the bottom first
+  await swipe('Call the dentist', -160);
+  await expect(page.getByText('Task deleted')).toBeVisible();
+  await expect(alsoToday(page)).not.toContainText('Call the dentist');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(alsoToday(page)).toContainText('Call the dentist');
+});
+
+test.describe('reordering (mouse; touch drags use the same code path on a phone)', () => {
+  test.use({ hasTouch: false, isMobile: false });
+
+  test('drag goals into a new order; it sticks', async ({ page }) => {
+  await openApp(page);
+  await seed(page, `
+    const t = Date.now();
+    stores.missions.put({ id: 'a', title: 'Get fit', status: 'active', sortOrder: 1, createdAt: t, updatedAt: t });
+    stores.missions.put({ id: 'b', title: 'Pass my exams', status: 'active', sortOrder: 2, createdAt: t, updatedAt: t });
+  `);
+  await page.reload();
+  await openPlan(page);
+  const titles = page.locator('[class*=missionTitle]');
+  await expect(titles).toHaveText(['Get fit', 'Pass my exams']);
+  await page.waitForTimeout(500); // the tab finishes fading in
+  const grip = page.getByRole('button', { name: 'Move Pass my exams' });
+  const box = (await grip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // Move like a finger: a little at a time, so the list can make room as it goes.
+  for (let i = 1; i <= 20; i++) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - i * 13);
+    await page.waitForTimeout(16);
+  }
+  await page.mouse.up();
+  await expect(titles).toHaveText(['Pass my exams', 'Get fit']);
+  await page.waitForTimeout(600); // saved when the finger lifts
+  await page.reload();
+  await expect(titles).toHaveText(['Pass my exams', 'Get fit']);
+});
+});
+
+test('the star flies into the sky and the count ticks up; sounds can be turned off', async ({ page }) => {
+  await openApp(page);
+  await addFirstAction(page, 'Write landing page copy');
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(countedHeading(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Add it to your sky' }).click();
+  await expect(page).toHaveURL(/\/sky$/);
+  await expect(page.getByText('1', { exact: true })).toBeVisible({ timeout: 4000 });
+  await page.getByRole('link', { name: 'Settings' }).click();
+  const sounds = page.getByRole('switch', { name: /Sounds/ });
+  await expect(sounds).toBeChecked();
+  await sounds.uncheck();
+  await page.reload();
+  await expect(page.getByRole('switch', { name: /Sounds/ })).not.toBeChecked();
+});
+

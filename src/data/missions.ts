@@ -59,6 +59,14 @@ export async function setMissionStatus(id: string, status: MissionStatus): Promi
 }
 
 /** Soft-delete a Mission. Its Actions are kept and simply no longer belong to it. */
+/** New order for the goals (top first). Goals take turns in this order for the main thing. */
+export async function reorderMissions(ids: string[]): Promise<void> {
+  const t = now();
+  await db.transaction('rw', db.missions, async () => {
+    for (const [i, id] of ids.entries()) await db.missions.update(id, { sortOrder: t + i, updatedAt: t });
+  });
+}
+
 /** Soft delete. Returns the tasks that were on it, so the delete can be undone. */
 export async function deleteMission(id: string): Promise<string[]> {
   return db.transaction('rw', db.missions, db.actions, async () => {
