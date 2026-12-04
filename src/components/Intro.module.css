@@ -1,0 +1,161 @@
+.intro {
+  width: 100%;
+  max-width: 480px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: -24px;
+  text-align: left;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skip {
+  min-height: var(--touch-min);
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-stage-muted);
+}
+
+.track {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * max(28px, var(--safe-left)));
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 max(28px, var(--safe-left));
+  box-sizing: border-box;
+}
+
+.picture {
+  height: 200px;
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-8);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+
+.text {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--on-stage-secondary);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition:
+    width 240ms var(--ease),
+    background-color 240ms var(--ease);
+}
+
+.dots .dotOn {
+  width: 22px;
+  border-radius: 4px;
+  background: var(--on-stage);
+}
+
+.primary {
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--on-stage);
+  color: var(--stage);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Pictures */
+
+.moods {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mood {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.moodOn {
+  background: var(--on-stage);
+  color: var(--stage);
+}
+
+.one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.oneContext {
+  font-size: 14px;
+  color: var(--on-stage-muted);
+}
+
+.oneTitle {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.oneDone {
+  margin-top: 8px;
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  background: var(--on-stage);
+  color: var(--stage);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.skyPic {
+  width: 100%;
+  max-width: 300px;
+}

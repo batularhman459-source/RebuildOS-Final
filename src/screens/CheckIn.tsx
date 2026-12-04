@@ -7,6 +7,8 @@ import { Star } from '../components/Star';
 import { APP_LOCALE } from '../core/locale';
 import type { Feeling } from '../core/types';
 import { checkIn } from '../data/checkin';
+import { getName } from '../data/profile';
+import { useLiveQuery } from 'dexie-react-hooks';
 import styles from './CheckIn.module.css';
 
 const longDate = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -42,6 +44,7 @@ export function CheckIn() {
   const day = useDay();
   const navigate = useNavigate();
   const [picked, setPicked] = useState<Feeling | null>(null);
+  const name = useLiveQuery(() => getName(), []);
 
   async function pick(feeling: Feeling) {
     if (picked) return;
@@ -60,7 +63,7 @@ export function CheckIn() {
         <div className={styles.spacer} />
         <motion.div className={styles.head} initial="hidden" animate="show" variants={item}>
           <Star size={30} variant="gradient" />
-          <h1 className={styles.title}>How’s today?</h1>
+          <h1 className={styles.title}>{name ? `How’s today, ${name}?` : 'How’s today?'}</h1>
           <p className={styles.subtitle}>Be honest. Your day adapts to it.</p>
         </motion.div>
 

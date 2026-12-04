@@ -384,6 +384,15 @@ test('dated tasks: upcoming, then on Today on their day, ordered by time', async
 test('first-time setup: one question, one goal, go', async ({ page }) => {
   await openApp(page, '/', { setup: true });
   await expect(page).toHaveURL(/\/setup$/);
+  // Three intro cards, then your name, then one question.
+  await expect(page.getByRole('heading', { name: 'How’s today?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'One thing' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Your sky' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Let’s set you up' }).click();
+  await page.getByLabel('Your name').fill('Alex');
+  await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('heading', { name: 'What do you want to change?' })).toBeVisible();
   await page.getByRole('button', { name: 'Fitness' }).click();
 
@@ -395,7 +404,8 @@ test('first-time setup: one question, one goal, go', async ({ page }) => {
   await expect(page.getByText('On an okay day: Run 2 km')).toBeVisible();
   await page.getByRole('button', { name: 'Let’s go' }).click();
 
-  // Straight into the check-in; the one thing comes from the goal.
+  // Straight into the check-in, which greets you; the one thing comes from the goal.
+  await expect(page.getByRole('heading', { name: 'How’s today, Alex?' })).toBeVisible();
   await checkInIfAsked(page, 'Good');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Run 5 km without stopping');
@@ -641,5 +651,44 @@ test('the star flies into the sky and the count ticks up; sounds can be turned o
   await sounds.uncheck();
   await page.reload();
   await expect(page.getByRole('switch', { name: /Sounds/ })).not.toBeChecked();
+});
+
+test('first week: a tip a day on Today, until "Got it"', async ({ page }) => {
+  await openApp(page);
+  await addFirstAction(page, 'Write landing page copy');
+  const tip = page.getByRole('note', { name: 'Tip: Your first star' });
+  await expect(tip).toBeVisible();
+  await tip.getByRole('button', { name: 'Got it' }).click();
+  await expect(tip).toBeHidden();
+  // Day 3 brings the next idea.
+  await seed(page, `
+    stores.meta.put({ key: 'startedDay', value: u.ago(2) });
+    stores.meta.delete('tipDismissedDay');
+  `);
+  await page.reload();
+  await expect(page.getByRole('note', { name: 'Tip: Every star is a day' })).toBeVisible();
+});
+
+test('what’s new: shown once after an update, and any time from Settings', async ({ page }) => {
+  await openApp(page);
+  await addFirstAction(page, 'Write landing page copy');
+  // Someone from before this version: their last seen release is older.
+  await seed(page, `stores.meta.put({ key: 'seenRelease', value: 1 });`);
+  await page.reload();
+  const sheet = page.getByRole('dialog', { name: 'What’s new' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText('Your first week');
+  await expect(sheet).toContainText('Feels more alive');
+  await sheet.getByRole('button', { name: 'Got it' }).click();
+  await expect(sheet).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(800);
+  await expect(page.getByRole('dialog', { name: 'What’s new' })).toBeHidden();
+
+  await page.goto('/settings');
+  await page.getByLabel('Your name').fill('Sam');
+  await page.getByLabel('Your name').press('Enter');
+  await page.getByRole('button', { name: 'What’s new' }).click();
+  await expect(page.getByRole('dialog', { name: 'What’s new' })).toContainText('One app');
 });
 

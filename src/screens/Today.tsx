@@ -22,6 +22,8 @@ import { activeDays } from '../core/progress';
 import { toggleHabit } from '../data/habits';
 import { backupNudgeDue, dismissBackupNudge, getBackupNudgeInputs } from '../data/safety';
 import { saveBackup } from '../data/backup';
+import { dayOfUse, dismissTip, tipDismissedOn } from '../data/profile';
+import { tipFor } from '../core/firstWeek';
 import { acceptSuggestion, checkIn, markCounted, recordSmallWin, swapMain, undoDone, type DoneInfo } from '../data/checkin';
 import { useUndo } from '../app/undo';
 import { play } from '../app/sound';
@@ -89,6 +91,11 @@ export function Today() {
     };
   }, [day]);
   const dayNumber = counts?.dayNumber;
+  // One tip a day during the first week, until "Got it".
+  const tip = useLiveQuery(async () => {
+    const [n, dismissed] = await Promise.all([dayOfUse(day), tipDismissedOn()]);
+    return n !== undefined && dismissed !== day ? (tipFor(n) ?? null) : null;
+  }, [day]);
   const navigate = useNavigate();
   const undo = useUndo();
   const record = useLiveQuery(async () => (await getDayRecord(day)) ?? null, [day]);
@@ -212,7 +219,17 @@ export function Today() {
             <Icon name="chevron" size={16} />
           </button>
         )}
-        {counts?.backupDue && !small && (
+        {tip && !closed && (
+          <div className={styles.tipCard} role="note" aria-label={`Tip: ${tip.title}`}>
+            <p className={styles.tipText}>
+              <strong>{tip.title}.</strong> {tip.text}
+            </p>
+            <button type="button" className={styles.backupLater} onClick={() => void dismissTip(day)}>
+              Got it
+            </button>
+          </div>
+        )}
+        {counts?.backupDue && !small && !tip && (
           <div className={styles.backupCard}>
             <p className={styles.backupText}>
               <strong>Back up your sky.</strong> {counts.stars} stars live only on this phone.

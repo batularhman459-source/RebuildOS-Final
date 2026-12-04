@@ -22,6 +22,8 @@ _Status: V1.1 built, V2 in progress. **The V2 direction below supersedes everyth
 
 **Four tabs:** Today · Plan · Sky · Details. The Sky tab has a **Sky | Journal** switch at the top, so stars and the journal live together. Settings is the gear on the sky.
 
+**Phase 2 (first week):** three intro cards before setup (How's today? · One thing · Your sky), then your name (used in the check-in: “How's today, Alex?”; editable in Settings → Preferences). A tip a day on Today for the first seven days (`src/core/firstWeek.ts`), each dismissed with “Got it”. “What's new” after updates (once, on Today, never with the home-screen prompt; any time from Settings). Add a release to `RELEASES` whenever something people would notice changes.
+
 **Waiting on a server (needs the owner's Cloudflare account):** a private usage counter for the beta, and the morning reminder (web push, home-screen app only).
 
 ## V2 direction: "Open it, say how you feel, do the thing"

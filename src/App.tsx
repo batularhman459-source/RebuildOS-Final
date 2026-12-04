@@ -6,6 +6,7 @@ import { SheetsProvider } from './app/sheets';
 import { NavProvider } from './app/nav';
 import { UndoProvider } from './app/undo';
 import { InstallFlow } from './app/InstallFlow';
+import { WhatsNew } from './app/WhatsNew';
 import { Dock } from './components/Dock';
 import { isRunning } from './core/focus';
 import { getActiveSession } from './data/focus';
@@ -58,6 +59,7 @@ export function App() {
         <SheetsProvider>
           <StartupRouting />
           <InstallFlow />
+          <WhatsNew />
           <div className={styles.shell}>
             <main className={styles.main}>
               <motion.div

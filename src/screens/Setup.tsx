@@ -7,6 +7,9 @@ import { AREAS, areaById } from '../core/areas';
 import { MINIMUM_SUGGESTIONS } from '../core/rebuild';
 import type { AreaId } from '../core/types';
 import { completeSetup, markSetupDone } from '../data/setup';
+import { markStarted, setName } from '../data/profile';
+import { Intro } from '../components/Intro';
+import { useDay } from '../app/day';
 import styles from './Setup.module.css';
 
 type Key = AreaId | 'own';
@@ -36,7 +39,9 @@ const tile: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0
  */
 export function Setup() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<'intro' | 'name' | 1 | 2>('intro');
+  const [name, setNameValue] = useState('');
+  const today = useDay();
   const [picked, setPicked] = useState<Key | null>(null);
   const [goal, setGoal] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,6 +59,7 @@ export function Setup() {
 
   async function skip() {
     await markSetupDone();
+    await markStarted(today);
     navigate('/', { replace: true });
   }
 
@@ -70,6 +76,7 @@ export function Setup() {
       ],
       minimum: { includeGoalStep: true, items: [...(area?.minimum.slice(0, 1) ?? []), ...MINIMUM_SUGGESTIONS].filter((v, i, a) => a.indexOf(v) === i).slice(0, 2) },
     });
+    await markStarted(today);
     navigate('/', { replace: true });
   }
 
@@ -77,7 +84,45 @@ export function Setup() {
     <div className={styles.root}>
       <Stage glowTop="88%" aria-label="Setup">
         <AnimatePresence mode="wait">
-          {step === 1 ? (
+          {step === 'intro' ? (
+            <Intro key="intro" onDone={() => setStep('name')} onSkip={() => void skip()} />
+          ) : step === 'name' ? (
+            <motion.form
+              key="name"
+              className={styles.step}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.18 } }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await setName(name);
+                setStep(1);
+              }}
+            >
+              <motion.div className={styles.head} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+                <Star size={28} variant="gradient" />
+                <h1 className={styles.title}>What should we call you?</h1>
+                <p className={styles.text}>Just your first name. It stays on this phone.</p>
+              </motion.div>
+              <label htmlFor="setup-name" className="visually-hidden">
+                Your name
+              </label>
+              <input
+                id="setup-name"
+                className={`${styles.goalInput} ${styles.nameInput}`}
+                value={name}
+                onChange={(e) => setNameValue(e.target.value)}
+                placeholder="Your name"
+                autoComplete="given-name"
+                maxLength={40}
+                enterKeyHint="next"
+              />
+              <div className={styles.fill} />
+              <button type="submit" className={styles.primary}>
+                {name.trim() ? 'Next' : 'Skip'}
+              </button>
+            </motion.form>
+          ) : step === 1 ? (
             <motion.div key="areas" className={styles.step} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
               <motion.div className={styles.head} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
                 <Star size={28} variant="gradient" />

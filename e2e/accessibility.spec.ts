@@ -18,6 +18,12 @@ async function check(page: Page, name: string) {
 test('first-time setup has no serious accessibility issues', async ({ page }) => {
   await openApp(page, '/', { setup: true });
   await expect(page).toHaveURL(/\/setup$/);
+  await check(page, 'Setup: intro');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Let’s set you up' }).click();
+  await check(page, 'Setup: name');
+  await page.getByRole('button', { name: 'Skip' }).click();
   await check(page, 'Setup: areas');
   await page.getByRole('button', { name: 'Fitness' }).click();
   await expect(page.getByRole('heading', { name: 'Your goal' })).toBeVisible();

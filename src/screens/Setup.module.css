@@ -214,3 +214,7 @@
 .primary:disabled {
   opacity: 0.5;
 }
+
+.nameInput {
+  margin-top: 28px;
+}
