@@ -486,7 +486,8 @@ test('journal: write about today, find it again, and open a day from a star', as
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sky' }).click();
   await page.getByRole('navigation', { name: 'Sky or journal' }).getByRole('link', { name: 'Journal' }).click();
   await expect(page.getByRole('heading', { name: 'Journal', level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: 'What went well today?' }).click();
+  // Prompts rotate by day: pick whichever comes first today.
+  await page.getByRole('group', { name: 'Prompts' }).getByRole('button').first().click();
   await page.getByLabel('Today’s journal').fill('Wrote the landing page before lunch.');
   await expect(page.getByText('Saved')).toBeVisible();
   await page.reload();
@@ -588,6 +589,9 @@ test('swipe a task right to complete it, left to delete it (with Undo)', async (
   await quickAdd(page, 'Call the dentist');
   const swipe = async (title: string, dx: number) => {
     const row = page.getByRole('button', { name: title, exact: true });
+    // Keep the row clear of the tab bar (other cards above it vary by day).
+    await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
     const box = (await row.boundingBox())!;
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x + 40, y);
@@ -690,5 +694,26 @@ test('what’s new: shown once after an update, and any time from Settings', asy
   await page.getByLabel('Your name').press('Enter');
   await page.getByRole('button', { name: 'What’s new' }).click();
   await expect(page.getByRole('dialog', { name: 'What’s new' })).toContainText('One app');
+});
+
+test('start over: everything is deleted and the app begins again', async ({ page }) => {
+  await openApp(page);
+  await addFirstAction(page, 'Write landing page copy');
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('dialog', { name: 'Start over' }).getByRole('button', { name: 'Delete everything and start over' }).click();
+  await expect(page).toHaveURL(/\/setup$/);
+  await expect(page.getByRole('heading', { name: 'How’s today?' })).toBeVisible();
+  const left = await page.evaluate(
+    () =>
+      new Promise<number>((res) => {
+        const o = indexedDB.open('rebuildos');
+        o.onsuccess = () => {
+          const r = o.result.transaction(['actions']).objectStore('actions').count();
+          r.onsuccess = () => res(r.result);
+        };
+      }),
+  );
+  expect(left).toBe(0);
 });
 

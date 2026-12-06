@@ -135,3 +135,12 @@
   font-size: 14px;
   color: var(--ink-muted);
 }
+
+.danger {
+  color: var(--error);
+}
+
+.dangerButton {
+  background: #c2361f;
+  color: #fff;
+}

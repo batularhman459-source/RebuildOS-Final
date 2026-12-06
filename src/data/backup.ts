@@ -49,6 +49,22 @@ export async function saveBackup(): Promise<'shared' | 'downloaded' | 'cancelled
   return 'downloaded';
 }
 
+/**
+ * Start over: delete everything on this phone (tasks, goals, habits, days, journal, your
+ * sky, settings) so the app opens at the very beginning again.
+ */
+export async function eraseEverything(): Promise<void> {
+  const tables = [db.actions, db.missions, db.focusSessions, db.days, db.meta, db.habits, db.habitChecks, db.journal];
+  await db.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()));
+  });
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('rebuildos-')) localStorage.removeItem(key);
+  } catch {
+    // Storage blocked: nothing to clear there.
+  }
+}
+
 /** Replace everything on this device with the backup. Callers must validate with parseBackup first. */
 export async function restoreBackup(backup: Backup): Promise<void> {
   const { actions, missions, focusSessions, days, meta, habits, habitChecks, journal } = backup.tables;

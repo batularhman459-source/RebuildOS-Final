@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { parseBackup, type Backup } from '../core/backup';
 import { formatShortDay } from '../core/locale';
-import { restoreBackup, saveBackup } from '../data/backup';
+import { eraseEverything, restoreBackup, saveBackup } from '../data/backup';
 import { isInstalled } from '../data/install';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { lastBackupAt } from '../data/safety';
@@ -18,6 +18,13 @@ function isoDay(t: number): string {
 /** Install, back up and restore. Everything lives on this device until accounts exist. */
 export function YourData() {
   const [installOpen, setInstallOpen] = useState(false);
+  const [erasing, setErasing] = useState(false);
+
+  async function startOver() {
+    await eraseEverything();
+    // A clean reload: the app opens on the intro, like the first time.
+    window.location.assign('/');
+  }
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<Backup | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -77,6 +84,9 @@ export function YourData() {
         <button type="button" className={styles.row} onClick={() => fileRef.current?.click()}>
           Restore from a backup
         </button>
+        <button type="button" className={`${styles.row} ${styles.danger}`} onClick={() => setErasing(true)}>
+          Start over
+        </button>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json" className="visually-hidden" tabIndex={-1} aria-hidden="true" onChange={(e) => void chooseFile(e)} />
       {message && (
@@ -89,6 +99,20 @@ export function YourData() {
       <Sheet open={installOpen} onClose={() => setInstallOpen(false)} label="Add to home screen">
         <h2 className={forms.title}>Add to home screen</h2>
         <InstallSteps />
+      </Sheet>
+
+      <Sheet open={erasing} onClose={() => setErasing(false)} label="Start over">
+        <h2 className={forms.title}>Start over?</h2>
+        <p className={styles.sheetText}>
+          This deletes everything on this phone: goals, tasks, habits, your journal and your sky. The app starts again from the beginning. It can’t be
+          undone, so save a backup first if you might want it back.
+        </p>
+        <button type="button" className={`${forms.primary} ${styles.dangerButton}`} onClick={() => void startOver()}>
+          Delete everything and start over
+        </button>
+        <button type="button" className={styles.cancel} onClick={() => setErasing(false)}>
+          Cancel
+        </button>
       </Sheet>
 
       <Sheet open={pending !== null} onClose={() => setPending(null)} label="Restore backup">
