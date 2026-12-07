@@ -71,8 +71,10 @@ export function Today() {
   const actions = useLiveQuery(() => db.actions.toArray(), []);
   const missions = useLiveQuery(() => db.missions.toArray(), []);
   const weekInfo = useLiveQuery(async () => {
-    const reviews = await getWeekReviews();
-    return { due: weekReviewDue(day, new Set(reviews.map((r) => r.week))), focus: await getFocusGoalId(day) };
+    const [reviews, n] = await Promise.all([getWeekReviews(), dayOfUse(day)]);
+    // Nothing to look back on yet on the very first day.
+    const firstDay = n !== undefined && n <= 1;
+    return { due: !firstDay && weekReviewDue(day, new Set(reviews.map((r) => r.week))), focus: await getFocusGoalId(day) };
   }, [day]);
   const counts = useLiveQuery(async () => {
     const [all, sessions, checks, days, nudge] = await Promise.all([
@@ -166,7 +168,7 @@ export function Today() {
           </span>
         </span>
         {feeling && !closed && (
-          <button type="button" className={styles.feelingPill} onClick={() => navigate('/checkin')} aria-label={`${FEELING_LABEL[feeling]}, change`}>
+          <button type="button" data-tour="feeling" className={styles.feelingPill} onClick={() => navigate('/checkin')} aria-label={`${FEELING_LABEL[feeling]}, change`}>
             {FEELING_LABEL[feeling]}
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M6 9l6 6 6-6" />
@@ -245,14 +247,13 @@ export function Today() {
           </div>
         )}
         {todaysHabits.length > 0 && (
-          <ul className={styles.habitChips} aria-label="Habits today">
+          <ul className={styles.habitChips} aria-label="Habits today" data-tour="habits">
             {todaysHabits.map(({ habit, done, meta }) => (
               <li key={habit.id}>
                 <button
                   type="button"
                   className={`${styles.habitChip} ${done ? styles.habitDone : ''}`}
                   aria-pressed={done}
-                  aria-label={`${done ? 'Untick' : 'Tick'} ${habit.title}${meta ? `, ${meta}` : ''}`}
                   onClick={() => {
                     if (!done) play('tick');
                     void toggleHabit(habit.id, day);
@@ -262,6 +263,7 @@ export function Today() {
                     <path d={done ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14'} />
                   </svg>
                   {habit.title}
+                  {meta && <span className="visually-hidden">, </span>}
                   {meta && <span className={styles.habitMeta}>{meta}</span>}
                 </button>
               </li>
@@ -281,7 +283,7 @@ export function Today() {
         {view && !closed && (
           <div className={styles.extraLinks}>
             {!small && (
-              <button type="button" className={styles.extraLink} onClick={() => openAdd('today')} aria-label="Add a task">
+              <button type="button" data-tour="add" className={styles.extraLink} onClick={() => openAdd('today')} aria-label="Add a task">
                 <Icon name="plus" size={15} />
                 Add a task
               </button>
@@ -332,7 +334,7 @@ function MainAction({ action, missionTitle, okay, canSwap, onSwap, onDone }: Mai
           .join(' · ');
 
   return (
-    <motion.div className={styles.main} {...enter}>
+    <motion.div className={styles.main} data-tour="main" {...enter}>
       <motion.p className={styles.context} {...line}>
         {okay ? (action.smaller ? 'The smaller version' : 'A small start') : (missionTitle ?? 'Your main thing')}
         {okay && missionTitle ? ` · ${missionTitle}` : ''}
@@ -395,7 +397,7 @@ function AskForAction({ again, suggestions, goalTitle, onPick }: AskProps) {
   }
 
   return (
-    <motion.form className={styles.ask} onSubmit={submit} {...enter}>
+    <motion.form className={styles.ask} data-tour="ask" onSubmit={submit} {...enter}>
       {again ? (
         <>
           <motion.h1 className={styles.moment} {...line}>

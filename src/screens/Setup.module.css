@@ -218,3 +218,126 @@
 .nameInput {
   margin-top: 28px;
 }
+
+.addBox {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addRow {
+  display: flex;
+  gap: 8px;
+}
+
+.addInput {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-stage);
+  font: inherit;
+  font-size: 17px;
+}
+
+.addInput::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.addInput:focus {
+  outline: none;
+  border-color: var(--on-stage);
+}
+
+.addButton {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--on-stage);
+  color: var(--stage);
+  transition: opacity 200ms var(--ease);
+}
+
+.addButton:disabled {
+  opacity: 0.35;
+}
+
+.pickList {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pickRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px 10px 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--on-stage);
+  text-align: left;
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+
+.pickRow:active {
+  scale: 0.985;
+}
+
+.pickOn {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.check {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: transparent;
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+
+.pickOn .check {
+  background: var(--on-stage);
+  border-color: var(--on-stage);
+  color: var(--stage);
+}
+
+.pickText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pickTitle {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pickSub {
+  font-size: 13px;
+  color: var(--on-stage-muted);
+}

@@ -1,15 +1,16 @@
 import { AnimatePresence, motion, type Variants } from 'motion/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Stage } from '../components/Stage';
 import { Star } from '../components/Star';
 import { AREAS, areaById } from '../core/areas';
 import { MINIMUM_SUGGESTIONS } from '../core/rebuild';
-import type { AreaId } from '../core/types';
+import type { AreaId, HabitSchedule } from '../core/types';
 import { completeSetup, markSetupDone } from '../data/setup';
 import { markStarted, setName } from '../data/profile';
 import { Intro } from '../components/Intro';
 import { useDay } from '../app/day';
+import { markTourDue } from '../data/tour';
 import styles from './Setup.module.css';
 
 type Key = AreaId | 'own';
@@ -32,29 +33,57 @@ const OPTIONS: { key: Key; label: string }[] = [...AREAS.map((a) => ({ key: a.id
 const grid: Variants = { show: { transition: { staggerChildren: 0.04, delayChildren: 0.12 } } };
 const tile: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } } };
 
+/** Habits anyone might want, offered after the area's own. */
+const COMMON_HABITS: { title: string; schedule: HabitSchedule }[] = [
+  { title: 'Drink enough water', schedule: { kind: 'daily' } },
+  { title: 'Read 10 pages', schedule: { kind: 'daily' } },
+  { title: 'No phone in bed', schedule: { kind: 'daily' } },
+];
+
+interface TaskPick {
+  title: string;
+  smaller?: string;
+  minutes?: number;
+  on: boolean;
+  own?: boolean;
+}
+
+interface HabitPick {
+  title: string;
+  schedule: HabitSchedule;
+  on: boolean;
+}
+
+const scheduleLabel = (s: HabitSchedule) => (s.kind === 'daily' ? 'Every day' : `${s.times} times a week`);
+
+type Step = 'intro' | 'name' | 'area' | 'goal' | 'tasks' | 'habits';
+
 /**
- * Setup is one question: what do you want to change? Pick one area, confirm the goal,
- * go. Each day then brings one thing for it (with a smaller version for okay days).
- * Everything else uses sensible defaults and can be changed later in Your plan.
+ * First-time setup: your name, what you want to change, your goal, its first tasks (pick
+ * suggestions, add your own) and habits to keep. Then a short tour on the real Today.
+ * Everything can be changed later in Plan.
  */
 export function Setup() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<'intro' | 'name' | 1 | 2>('intro');
+  const [step, setStep] = useState<Step>('intro');
   const [name, setNameValue] = useState('');
   const today = useDay();
   const [picked, setPicked] = useState<Key | null>(null);
   const [goal, setGoal] = useState('');
+  const [tasks, setTasks] = useState<TaskPick[]>([]);
+  const [habits, setHabits] = useState<HabitPick[]>([]);
   const [saving, setSaving] = useState(false);
   const area = picked && picked !== 'own' ? areaById(picked) : undefined;
 
   function pick(k: Key) {
     if (picked) return;
     setPicked(k);
-    setGoal(k === 'own' ? '' : (areaById(k)?.goals[0] ?? ''));
-    window.setTimeout(() => {
-      setStep(2);
-      setPicked(k);
-    }, 280);
+    const a = k === 'own' ? undefined : areaById(k);
+    setGoal(a?.goals[0] ?? '');
+    setTasks((a?.ideas ?? []).map((i, n) => ({ ...i, on: n < 3 })));
+    const own = a?.habits ?? [];
+    setHabits([...own.map((h, n) => ({ ...h, on: n === 0 })), ...COMMON_HABITS.filter((c) => !own.some((h) => h.title === c.title)).map((h) => ({ ...h, on: false }))]);
+    window.setTimeout(() => setStep('goal'), 280);
   }
 
   async function skip() {
@@ -70,15 +99,35 @@ export function Setup() {
         {
           title: goal,
           area: area?.id,
-          tasks: (area?.ideas ?? []).map((i) => ({ title: i.title, smaller: i.smaller, minutes: i.minutes })),
-          habits: area?.habits.slice(0, 1) ?? [],
+          // Your own tasks first: the first one is today's main thing.
+          tasks: [...tasks.filter((t) => t.on && t.own), ...tasks.filter((t) => t.on && !t.own)].map((t) => ({ title: t.title, smaller: t.smaller, minutes: t.minutes })),
+          habits: habits.filter((h) => h.on).map(({ title, schedule }) => ({ title, schedule })),
         },
       ],
       minimum: { includeGoalStep: true, items: [...(area?.minimum.slice(0, 1) ?? []), ...MINIMUM_SUGGESTIONS].filter((v, i, a) => a.indexOf(v) === i).slice(0, 2) },
     });
     await markStarted(today);
+    await markTourDue();
     navigate('/', { replace: true });
   }
+
+  const backTo = (s: Step) => (
+    <button
+      type="button"
+      className={styles.back}
+      aria-label="Back"
+      onClick={() => {
+        if (s === 'area') setPicked(null);
+        setStep(s);
+      }}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+  );
+  const rise = (delay = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease } });
+  const leave = { exit: { opacity: 0, transition: { duration: 0.15 } } };
 
   return (
     <div className={styles.root}>
@@ -90,16 +139,14 @@ export function Setup() {
             <motion.form
               key="name"
               className={styles.step}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.18 } }}
+              {...leave}
               onSubmit={async (e) => {
                 e.preventDefault();
                 await setName(name);
-                setStep(1);
+                setStep('area');
               }}
             >
-              <motion.div className={styles.head} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+              <motion.div className={styles.head} {...rise()}>
                 <Star size={28} variant="gradient" />
                 <h1 className={styles.title}>What should we call you?</h1>
                 <p className={styles.text}>Just your first name. It stays on this phone.</p>
@@ -107,7 +154,8 @@ export function Setup() {
               <label htmlFor="setup-name" className="visually-hidden">
                 Your name
               </label>
-              <input
+              <motion.input
+                {...rise(0.06)}
                 id="setup-name"
                 className={`${styles.goalInput} ${styles.nameInput}`}
                 value={name}
@@ -122,12 +170,12 @@ export function Setup() {
                 {name.trim() ? 'Next' : 'Skip'}
               </button>
             </motion.form>
-          ) : step === 1 ? (
-            <motion.div key="areas" className={styles.step} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
-              <motion.div className={styles.head} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+          ) : step === 'area' ? (
+            <motion.div key="areas" className={styles.step} {...leave}>
+              <motion.div className={styles.head} {...rise()}>
                 <Star size={28} variant="gradient" />
                 <h1 className={styles.title}>What do you want to change?</h1>
-                <p className={styles.text}>Pick one. That’s all the setup there is.</p>
+                <p className={styles.text}>Pick one to start. You can add more goals later.</p>
               </motion.div>
               <motion.div className={styles.areaGrid} role="group" aria-label="Life areas" initial="hidden" animate="show" variants={grid}>
                 {OPTIONS.map(({ key, label }) => (
@@ -149,29 +197,26 @@ export function Setup() {
                 ))}
               </motion.div>
               <button type="button" className={styles.skip} onClick={() => void skip()}>
-                Skip for now
+                Skip setup
               </button>
             </motion.div>
-          ) : (
-            <motion.div key="goal" className={styles.step} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              <button
-                type="button"
-                className={styles.back}
-                aria-label="Back"
-                onClick={() => {
-                  setPicked(null);
-                  setStep(1);
-                }}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <motion.div className={styles.head} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+          ) : step === 'goal' ? (
+            <motion.form
+              key="goal"
+              className={styles.step}
+              {...leave}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (goal.trim()) setStep('tasks');
+              }}
+            >
+              {backTo('area')}
+              <motion.div className={styles.head} {...rise()}>
                 <p className={styles.kicker}>{area?.label ?? 'Your own goal'}</p>
                 <h1 className={styles.title}>Your goal</h1>
+                <p className={styles.text}>What do you want to get to? Pick one or write your own.</p>
               </motion.div>
-              <motion.div className={styles.goalBox} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.08, ease }}>
+              <motion.div className={styles.goalBox} {...rise(0.06)}>
                 <label htmlFor="setup-goal" className="visually-hidden">
                   Your goal
                 </label>
@@ -182,6 +227,7 @@ export function Setup() {
                   onChange={(e) => setGoal(e.target.value)}
                   placeholder="e.g. Pass my driving test"
                   maxLength={100}
+                  enterKeyHint="next"
                 />
                 {area && (
                   <div className={styles.chips} role="group" aria-label="Other goals">
@@ -193,16 +239,69 @@ export function Setup() {
                   </div>
                 )}
               </motion.div>
-              {area?.ideas[0] && (
-                <motion.div className={styles.preview} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.16, ease }}>
-                  <p className={styles.previewLabel}>Every day you get one thing for it, like</p>
-                  <p className={styles.previewThing}>{area.ideas[0].title}</p>
-                  <p className={styles.previewLabel}>On an okay day: {area.ideas[0].smaller}</p>
-                </motion.div>
-              )}
-              {!area && <p className={styles.text}>You can add the first steps for it in Your plan, under Sky.</p>}
               <div className={styles.fill} />
-              <button type="button" className={styles.primary} disabled={!goal.trim() || saving} onClick={() => void finish()}>
+              <button type="submit" className={styles.primary} disabled={!goal.trim()}>
+                Next
+              </button>
+            </motion.form>
+          ) : step === 'tasks' ? (
+            <motion.div key="tasks" className={styles.step} {...leave}>
+              {backTo('goal')}
+              <motion.div className={styles.head} {...rise()}>
+                <p className={styles.kicker}>{goal}</p>
+                <h1 className={styles.title}>Your first tasks</h1>
+                <p className={styles.text}>Steps towards your goal. Each day, Today gives you one of them. Add your own, or pick ideas.</p>
+              </motion.div>
+              <motion.div {...rise(0.06)}>
+                <AddField
+                  label="Add your own task"
+                  placeholder="Add your own task"
+                  onAdd={(title) => setTasks((ts) => [{ title, on: true, own: true }, ...ts])}
+                />
+              </motion.div>
+              {tasks.length > 0 && (
+                <motion.ul className={styles.pickList} aria-label="Tasks" {...rise(0.12)}>
+                  {tasks.map((t, i) => (
+                    <li key={`${t.title}-${i}`}>
+                      <PickRow
+                        on={t.on}
+                        title={t.title}
+                        sub={t.own ? 'Your task' : t.smaller ? `Okay day: ${t.smaller}` : undefined}
+                        onToggle={() => setTasks((ts) => ts.map((x, n) => (n === i ? { ...x, on: !x.on } : x)))}
+                      />
+                    </li>
+                  ))}
+                </motion.ul>
+              )}
+              <div className={styles.fill} />
+              <button type="button" className={styles.primary} onClick={() => setStep('habits')}>
+                {tasks.some((t) => t.on) ? 'Next' : 'Skip for now'}
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div key="habits" className={styles.step} {...leave}>
+              {backTo('tasks')}
+              <motion.div className={styles.head} {...rise()}>
+                <h1 className={styles.title}>Habits to keep</h1>
+                <p className={styles.text}>Small things you want to do regularly. You tick them off on Today.</p>
+              </motion.div>
+              <motion.div {...rise(0.06)}>
+                <AddField
+                  label="Add your own habit"
+                  placeholder="Add your own habit"
+                  withSchedule
+                  onAdd={(title, schedule) => setHabits((hs) => [{ title, schedule: schedule ?? { kind: 'daily' }, on: true }, ...hs])}
+                />
+              </motion.div>
+              <motion.ul className={styles.pickList} aria-label="Habits" {...rise(0.12)}>
+                {habits.map((h, i) => (
+                  <li key={`${h.title}-${i}`}>
+                    <PickRow on={h.on} title={h.title} sub={scheduleLabel(h.schedule)} onToggle={() => setHabits((hs) => hs.map((x, n) => (n === i ? { ...x, on: !x.on } : x)))} />
+                  </li>
+                ))}
+              </motion.ul>
+              <div className={styles.fill} />
+              <button type="button" className={styles.primary} disabled={saving} onClick={() => void finish()}>
                 Let’s go
               </button>
             </motion.div>
@@ -210,5 +309,63 @@ export function Setup() {
         </AnimatePresence>
       </Stage>
     </div>
+  );
+}
+
+/** A suggestion you can tick on or off. */
+function PickRow({ on, title, sub, onToggle }: { on: boolean; title: string; sub?: string; onToggle: () => void }) {
+  return (
+    <button type="button" className={`${styles.pickRow} ${on ? styles.pickOn : ''}`} aria-pressed={on} onClick={onToggle}>
+      <span className={styles.check} aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+      <span className={styles.pickText}>
+        <span className={styles.pickTitle}>{title}</span>
+        {sub && <span className={styles.pickSub}>{sub}</span>}
+      </span>
+    </button>
+  );
+}
+
+/** A text field with an Add button; habits also pick how often. */
+function AddField({ label, placeholder, withSchedule, onAdd }: { label: string; placeholder: string; withSchedule?: boolean; onAdd: (title: string, schedule?: HabitSchedule) => void }) {
+  const [value, setValue] = useState('');
+  const [weekly, setWeekly] = useState(false);
+  const id = useId();
+  return (
+    <form
+      className={styles.addBox}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const title = value.trim();
+        if (!title) return;
+        onAdd(title, withSchedule ? (weekly ? { kind: 'weekly', times: 3 } : { kind: 'daily' }) : undefined);
+        setValue('');
+      }}
+    >
+      <div className={styles.addRow}>
+        <label htmlFor={id} className="visually-hidden">
+          {label}
+        </label>
+        <input id={id} className={styles.addInput} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} maxLength={100} enterKeyHint="done" />
+        <button type="submit" className={styles.addButton} disabled={!value.trim()} aria-label="Add">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+      {withSchedule && value.trim() && (
+        <div className={styles.chips} role="group" aria-label="How often">
+          <button type="button" className={styles.chip} aria-pressed={!weekly} onClick={() => setWeekly(false)}>
+            Every day
+          </button>
+          <button type="button" className={styles.chip} aria-pressed={weekly} onClick={() => setWeekly(true)}>
+            3 times a week
+          </button>
+        </div>
+      )}
+    </form>
   );
 }

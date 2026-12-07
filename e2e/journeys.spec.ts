@@ -168,7 +168,7 @@ test('habits: your own, every day or some days a week', async ({ page }) => {
   const habits = page.getByRole('list', { name: 'Habits today' });
   await expect(habits).toContainText('Read for 20 minutes');
   await expect(habits).toContainText('0 of 2 this week');
-  await page.getByRole('button', { name: 'Tick Gym' }).click();
+  await habits.getByRole('button', { name: /^Gym/ }).click();
   await expect(habits).toContainText('1 of 2 this week');
 
   // Done twice this week already (simulated): the weekly habit leaves Today until next week.
@@ -381,37 +381,58 @@ test('dated tasks: upcoming, then on Today on their day, ordered by time', async
   await expect(rows.nth(1)).toContainText('18:00');
 });
 
-test('first-time setup: one question, one goal, go', async ({ page }) => {
+test('first-time setup: goal, your own tasks and habits, then a tour', async ({ page }) => {
   await openApp(page, '/', { setup: true });
   await expect(page).toHaveURL(/\/setup$/);
-  // Three intro cards, then your name, then one question.
-  await expect(page.getByRole('heading', { name: 'How’s today?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'One thing' })).toBeInViewport();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Your sky' })).toBeInViewport();
-  await page.getByRole('button', { name: 'Let’s set you up' }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome to RebuildOS' })).toBeVisible();
+  await page.getByRole('button', { name: 'Get started' }).click();
   await page.getByLabel('Your name').fill('Alex');
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('heading', { name: 'What do you want to change?' })).toBeVisible();
   await page.getByRole('button', { name: 'Fitness' }).click();
 
-  // A suggested goal (alternatives one tap away) and a preview of the daily thing.
+  // A suggested goal, alternatives one tap away.
   await expect(page.getByRole('heading', { name: 'Your goal' })).toBeVisible();
   await expect(page.locator('#setup-goal')).toHaveValue('Get fit');
   await page.getByRole('button', { name: 'Run 5 km without stopping' }).click();
   await expect(page.locator('#setup-goal')).toHaveValue('Run 5 km without stopping');
-  await expect(page.getByText('On an okay day: Run 2 km')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Tasks: ideas to tick, plus your own (which comes first).
+  await expect(page.getByRole('heading', { name: 'Your first tasks' })).toBeVisible();
+  await expect(page.getByText('Okay day: Run 2 km')).toBeVisible();
+  await page.getByLabel('Add your own task').fill('Buy running shoes');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Buy running shoes/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Habits: suggestions plus your own.
+  await expect(page.getByRole('heading', { name: 'Habits to keep' })).toBeVisible();
+  await page.getByLabel('Add your own habit').fill('Stretch');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Let’s go' }).click();
 
-  // Straight into the check-in, which greets you; the one thing comes from the goal.
+  // Straight into the check-in, which greets you; your own task is the main thing.
   await expect(page.getByRole('heading', { name: 'How’s today, Alex?' })).toBeVisible();
   await checkInIfAsked(page, 'Good');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('region', { name: 'Up next' })).toContainText('Run 5 km without stopping');
-  await expect(stageTitle(page)).toHaveText('Run 5 km');
+  await expect(stageTitle(page)).toHaveText('Buy running shoes');
+  await expect(page.getByRole('list', { name: 'Habits today' })).toContainText('Stretch');
   await expect(page.getByRole('list', { name: 'Habits today' })).toContainText('Work out');
 
+  // The tour walks through Today and the tabs, once.
+  const tour = page.getByRole('dialog', { name: 'A quick look around' });
+  await expect(tour).toBeVisible();
+  await expect(tour).toContainText('Your main thing');
+  for (let i = 0; i < 6; i++) await tour.getByRole('button', { name: 'Next' }).click();
+  await expect(tour).toContainText('Details');
+  await tour.getByRole('button', { name: 'Got it' }).click();
+  await expect(tour).toBeHidden();
+
+  // Something else brings up an idea that was ticked during setup.
+  await page.getByRole('button', { name: 'Something else' }).click();
+  await expect(stageTitle(page)).toHaveText('Run 5 km');
   await changeFeeling(page, 'Okay');
   await expect(stageTitle(page)).toHaveText('Run 2 km');
 
@@ -447,6 +468,7 @@ test('weekly check-in: look back, name what got in the way, choose what comes fi
     stores.missions.put({ id: 'g2', title: 'Pass my exams', area: 'study', status: 'active', sortOrder: 2, createdAt: t, updatedAt: t });
     stores.actions.put({ id: 'w1', title: 'Run 3 km', missionId: 'g1', state: 'done', isMain: false, sortOrder: 1, completedAt: t - 86400000, createdAt: t, updatedAt: t });
     stores.actions.put({ id: 'n2', title: 'Do a past paper', missionId: 'g2', state: 'later', isMain: false, sortOrder: 2, createdAt: t, updatedAt: t });
+    stores.meta.put({ key: 'startedDay', value: '2026-11-16' });
   `);
   await page.reload();
   await page.getByRole('button', { name: /Your week, in 2 minutes/ }).click();
@@ -703,7 +725,7 @@ test('start over: everything is deleted and the app begins again', async ({ page
   await page.getByRole('button', { name: 'Start over' }).click();
   await page.getByRole('dialog', { name: 'Start over' }).getByRole('button', { name: 'Delete everything and start over' }).click();
   await expect(page).toHaveURL(/\/setup$/);
-  await expect(page.getByRole('heading', { name: 'How’s today?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to RebuildOS' })).toBeVisible();
   const left = await page.evaluate(
     () =>
       new Promise<number>((res) => {

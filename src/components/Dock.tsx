@@ -33,7 +33,7 @@ export function Dock() {
         {TABS.map((tab) => {
           const on = isOn(tab, pathname);
           return (
-            <Link key={tab.to} to={tab.to} className={`${styles.tab} ${on ? styles.active : ''}`} aria-current={on ? 'page' : undefined}>
+            <Link key={tab.to} to={tab.to} className={`${styles.tab} ${on ? styles.active : ''}`} data-tour={`tab-${tab.label.toLowerCase()}`} aria-current={on ? 'page' : undefined}>
               <Icon name={tab.icon} size={20} />
               <span>{tab.label}</span>
             </Link>

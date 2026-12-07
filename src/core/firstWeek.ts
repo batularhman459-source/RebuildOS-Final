@@ -36,6 +36,15 @@ export interface Release {
 /** Newest first. Add an entry when something people would notice changes. */
 export const RELEASES: Release[] = [
   {
+    id: 4,
+    title: 'A better start',
+    items: [
+      'Setup lets you add your own tasks and habits',
+      'A short tour shows where everything is (Settings → Show me around)',
+      'No weekly check-in on your very first day',
+    ],
+  },
+  {
     id: 3,
     title: 'Your first week',
     items: [

@@ -4,6 +4,8 @@ import { WhatsNewSheet } from '../app/WhatsNew';
 import { RELEASES } from '../core/firstWeek';
 import { getName, setName } from '../data/profile';
 import { setSoundsOn, soundsOn } from '../app/sound';
+import { useNavigate } from 'react-router-dom';
+import { markTourDue } from '../data/tour';
 import styles from './Preferences.module.css';
 
 /** Per-phone preferences. More (day start, week start, text size) can slot in here later. */
@@ -12,6 +14,7 @@ export function Preferences() {
   const saved = useLiveQuery(() => getName(), []);
   const [name, setNameValue] = useState('');
   const [whatsNew, setWhatsNew] = useState(false);
+  const navigate = useNavigate();
   useEffect(() => {
     if (saved !== undefined) setNameValue(saved);
   }, [saved]);
@@ -57,6 +60,22 @@ export function Preferences() {
             }}
           />
         </label>
+        <button
+          type="button"
+          className={styles.row}
+          onClick={async () => {
+            await markTourDue();
+            navigate('/');
+          }}
+        >
+          <span className={styles.text}>
+            <span>Show me around</span>
+            <span className={styles.sub}>A quick tour of Today and the tabs</span>
+          </span>
+          <span className={styles.chevron} aria-hidden="true">
+            ›
+          </span>
+        </button>
         <button type="button" className={styles.row} onClick={() => setWhatsNew(true)}>
           <span className={styles.text}>What’s new</span>
           <span className={styles.chevron} aria-hidden="true">

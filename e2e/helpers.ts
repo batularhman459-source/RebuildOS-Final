@@ -53,7 +53,7 @@ export async function openApp(page: Page, path = '/', opts: { setup?: boolean; f
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(400);
   if (page.url().endsWith('/setup')) {
-    await page.getByRole('button', { name: 'Skip for now' }).click();
+    await page.getByRole('button', { name: 'Skip setup' }).click();
   }
   await checkInIfAsked(page, opts.feeling ?? 'Good');
   if (path !== '/') {
