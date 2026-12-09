@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addFirstAction, alsoToday, changeFeeling, checkInIfAsked, keepGoing, openApp, openPlan, quickAdd, seed, stageTitle, openDetails, countedHeading, dismissInstallPrompt } from './helpers';
+import { addFirstAction, alsoToday, changeFeeling, checkInIfAsked, keepGoing, openApp, openPlan, quickAdd, seed, stageTitle, openDetails, countedHeading, dismissInstallPrompt, fakeDate } from './helpers';
 
 /** The five V1 journeys from docs/product-brief.md §5, plus Close the day, backup and install. */
 
@@ -459,8 +459,9 @@ test('goals without a target show steps done', async ({ page }) => {
 
 test('weekly check-in: look back, name what got in the way, choose what comes first', async ({ page }) => {
   // A Sunday: Today offers the check-in.
-  await page.clock.install({ time: new Date(2026, 10, 22, 10, 0) });
-  await page.clock.resume();
+  // Only the date is faked: Playwright's clock also shifts performance.now, which
+  // stalls animations (they'd start 10 s late).
+  await fakeDate(page, new Date(2026, 10, 22, 10, 0));
   await openApp(page);
   await seed(page, `
     const t = Date.now();

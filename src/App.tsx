@@ -1,9 +1,10 @@
-import { MotionConfig, motion } from 'motion/react';
-import { useEffect, useRef } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useParams, type Location } from 'react-router-dom';
+import { APPEAR, LEAVE, SPRING_MOVE } from './app/motion';
 import { DayProvider } from './app/day';
 import { SheetsProvider } from './app/sheets';
-import { NavProvider } from './app/nav';
+import { NavProvider, useNav, type NavDirection } from './app/nav';
 import { UndoProvider } from './app/undo';
 import { InstallFlow } from './app/InstallFlow';
 import { Tour } from './app/Tour';
@@ -36,22 +37,10 @@ import styles from './App.module.css';
 /** Full-screen moments hide the dock. */
 const FULL_SCREEN = ['/focus', '/minimum', '/welcome', '/setup', '/checkin', '/done', '/week'];
 
-const HAS_VIEW_TRANSITIONS = typeof document !== 'undefined' && 'startViewTransition' in document;
-
-/** Tabs fade in; opacity only, because a transform would break fixed overlays (Focus, compact bar). */
-function section(pathname: string): string {
-  return '/' + (pathname.split('/')[1] ?? '');
-}
-
 export function App() {
   const { pathname } = useLocation();
   const fullScreen = FULL_SCREEN.some((p) => pathname.startsWith(p));
   useStatusBarColour(pathname);
-  // A new page starts at the top (the browser would keep the last page's scroll position).
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-
   return (
     <MotionConfig reducedMotion="user">
       <NavProvider>
@@ -64,35 +53,7 @@ export function App() {
           <Tour />
           <div className={styles.shell}>
             <main className={styles.main}>
-              <motion.div
-                key={section(pathname)}
-                // Where pages slide with View Transitions, don't also fade them.
-                initial={HAS_VIEW_TRANSITIONS ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-              >
-              <Routes>
-                <Route path="/" element={<Today />} />
-                <Route path="/plan" element={<Plan />} />
-                <Route path="/progress" element={<Progress />} />
-                <Route path="/goal/:id" element={<Mission />} />
-                <Route path="/mission/:id" element={<OldMissionLink />} />
-                <Route path="/focus" element={<Focus />} />
-                <Route path="/minimum" element={<Rebuild />} />
-                <Route path="/rebuild" element={<Navigate to="/minimum" replace />} />
-                <Route path="/welcome" element={<Welcome />} />
-                <Route path="/setup" element={<Setup />} />
-                <Route path="/close" element={<Navigate to="/" replace />} />
-                <Route path="/checkin" element={<CheckIn />} />
-                <Route path="/done" element={<DayCounted />} />
-                <Route path="/week" element={<WeekReview />} />
-                <Route path="/sky" element={<Sky />} />
-                <Route path="/journal" element={<Journal />} />
-                <Route path="/day/:day" element={<DayView />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-              </motion.div>
+              <PageTransitions>{(location) => <AppRoutes location={location} />}</PageTransitions>
             </main>
             {!fullScreen && <Dock />}
           </div>
@@ -157,4 +118,112 @@ function useStatusBarColour(pathname: string) {
 function OldMissionLink() {
   const { id = '' } = useParams();
   return <Navigate to={`/goal/${id}`} replace />;
+}
+
+function AppRoutes({ location }: { location: Location }) {
+  return (
+    <Routes location={location}>
+      <Route path="/" element={<Today />} />
+      <Route path="/plan" element={<Plan />} />
+      <Route path="/progress" element={<Progress />} />
+      <Route path="/goal/:id" element={<Mission />} />
+      <Route path="/mission/:id" element={<OldMissionLink />} />
+      <Route path="/focus" element={<Focus />} />
+      <Route path="/minimum" element={<Rebuild />} />
+      <Route path="/rebuild" element={<Navigate to="/minimum" replace />} />
+      <Route path="/welcome" element={<Welcome />} />
+      <Route path="/setup" element={<Setup />} />
+      <Route path="/close" element={<Navigate to="/" replace />} />
+      <Route path="/checkin" element={<CheckIn />} />
+      <Route path="/done" element={<DayCounted />} />
+      <Route path="/week" element={<WeekReview />} />
+      <Route path="/sky" element={<Sky />} />
+      <Route path="/journal" element={<Journal />} />
+      <Route path="/day/:day" element={<DayView />} />
+      <Route path="/settings" element={<Settings />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+interface PageCustom {
+  dir: NavDirection;
+  /** How far the leaving page was scrolled, so it stays where it was while it slides. */
+  scroll: number;
+}
+
+/** iOS: the page above slides over the page below, which moves a little and dims. */
+const UNDER = '-28%';
+const page: Variants = {
+  // Layers are set from the first frame: the page that moves on top is above the other.
+  enter: ({ dir }: PageCustom) =>
+    dir === 'forward'
+      ? { x: '100%', zIndex: 2 }
+      : dir === 'back'
+        ? { x: UNDER, opacity: 0.7, zIndex: 0 }
+        : dir === 'swiped'
+          ? { x: '-8%', opacity: 0.85, zIndex: 0 }
+          : dir === 'fade'
+            ? { opacity: 0, zIndex: 2 }
+            : { zIndex: 1 },
+  shown: ({ dir }: PageCustom) => ({
+    x: 0,
+    opacity: 1,
+    transition: dir === 'fade' ? APPEAR : SPRING_MOVE,
+    transitionEnd: { zIndex: 1 },
+  }),
+  leave: ({ dir }: PageCustom) => {
+    if (dir === 'forward') return { x: UNDER, opacity: 0.7, zIndex: 1, transition: SPRING_MOVE };
+    if (dir === 'back') return { x: '100%', zIndex: 2, transition: SPRING_MOVE };
+    if (dir === 'fade') return { opacity: 0, zIndex: 1, transition: LEAVE };
+    // Tabs, swipes and the browser's own back: the old page goes at once.
+    return { opacity: 0, transition: { duration: 0 } };
+  },
+};
+
+/**
+ * The real pages move when you navigate (not a picture of them): the leaving page stays
+ * on screen while the new one slides over or under it. Direction comes from nav.tsx.
+ */
+function PageTransitions({ children }: { children: (location: Location) => ReactNode }) {
+  const location = useLocation();
+  const pop = useNavigationType() === 'POP';
+  const { directionFor } = useNav();
+  const scrollY = useRef(0);
+  /** The page on screen and how it arrived; decided once per page (refs survive StrictMode's double render). */
+  const shown = useRef({ key: location.pathname, custom: { dir: 'none', scroll: 0 } as PageCustom });
+
+  useEffect(() => {
+    const onScroll = () => {
+      scrollY.current = window.scrollY;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // A new page: decide how it arrives (during render, before the scroll is reset).
+  if (location.pathname !== shown.current.key) {
+    shown.current = { key: location.pathname, custom: { dir: directionFor(shown.current.key, location.pathname, pop), scroll: scrollY.current } };
+  }
+  const current = shown.current;
+
+  // A new page starts at the top; the leaving page keeps showing what you were looking at.
+  // Both happen before the first frame is painted.
+  useLayoutEffect(() => {
+    for (const el of document.querySelectorAll<HTMLElement>('main [data-page]')) {
+      // On the contents, not the page: motion keeps the popped-out page itself in place.
+      const inner = el.firstElementChild as HTMLElement | null;
+      if (el.dataset.page !== current.key && inner) inner.style.top = `${-current.custom.scroll}px`;
+    }
+    window.scrollTo(0, 0);
+    scrollY.current = 0;
+  }, [current]);
+
+  return (
+    <AnimatePresence initial={false} mode="popLayout" custom={current.custom}>
+      <motion.div key={current.key} data-page={current.key} className={styles.page} custom={current.custom} variants={page} initial="enter" animate="shown" exit="leave">
+        <div className={styles.pageInner}>{children(location)}</div>
+      </motion.div>
+    </AnimatePresence>
+  );
 }

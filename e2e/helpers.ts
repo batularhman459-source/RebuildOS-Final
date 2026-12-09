@@ -145,3 +145,21 @@ export async function openDetails(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Details' }).click();
   await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible();
 }
+
+/** Make the app think it's `at` (and let the time run on from there). Timers and animations are untouched. */
+export async function fakeDate(page: Page, at: Date): Promise<void> {
+  await page.addInitScript((target: number) => {
+    const Real = Date;
+    const offset = target - Real.now();
+    class FakeDate extends Real {
+      constructor(...args: ConstructorParameters<DateConstructor> | []) {
+        if (args.length === 0) super(Real.now() + offset);
+        else super(...(args as [number]));
+      }
+      static now() {
+        return Real.now() + offset;
+      }
+    }
+    (globalThis as { Date: DateConstructor }).Date = FakeDate as DateConstructor;
+  }, at.getTime());
+}

@@ -7,6 +7,21 @@
 
 .main {
   min-height: 100%;
+  /* Pages slide in from off-screen: never let that widen the page (iOS would zoom out).
+     Relative, so a page sliding out is clipped here too. */
+  position: relative;
+  overflow-x: clip;
   /* Room for the floating dock. */
   padding-bottom: calc(110px + var(--safe-bottom));
+}
+
+/* Each page is a sheet of its own, so one can slide over another. */
+.page {
+  position: relative;
+  min-height: 100svh;
+  background: var(--canvas);
+}
+
+.pageInner {
+  position: relative;
 }

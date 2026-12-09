@@ -1,16 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
  * iPhone-style navigation for a web app:
- *  - pages slide in from the right when you go deeper and slide back when you return
- *    (Safari's View Transitions; a plain switch where they're missing or motion is reduced),
+ *  - the real pages slide (see PageTransitions in App.tsx): in from the right when you go
+ *    deeper, back out to the right when you return; tabs switch at once; moments fade,
  *  - one way back from every page (history when there is some, else the page above),
  *  - swipe from the left edge to go back when running from the home screen, where iOS
  *    has no back gesture of its own.
  */
 
-export type NavDirection = 'forward' | 'back' | 'fade';
+export type NavDirection = 'forward' | 'back' | 'fade' | 'tab' | 'none' | 'swiped';
 
 /** Full-screen moments: they fade in and out instead of sliding. */
 const MOMENTS = ['/checkin', '/done', '/focus', '/minimum', '/week', '/welcome', '/setup', '/close'];
@@ -28,7 +28,8 @@ export function depthOf(path: string): number | undefined {
 export function directionBetween(from: string, to: string): NavDirection {
   const a = depthOf(from);
   const b = depthOf(to);
-  if (a === undefined || b === undefined || a === b) return 'fade';
+  if (a === undefined || b === undefined) return 'fade';
+  if (a === b) return a === 0 ? 'tab' : 'fade';
   return b > a ? 'forward' : 'back';
 }
 
@@ -39,19 +40,13 @@ export function parentOf(path: string): string {
   return '/sky';
 }
 
-
-type StartViewTransition = (update: () => Promise<void>) => { finished: Promise<void> };
-
-function canAnimate(): boolean {
-  const start = (document as Document & { startViewTransition?: StartViewTransition }).startViewTransition;
-  return typeof start === 'function' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
 interface NavApi {
   /** Go to a path (or -1 for back) with the right slide. */
   go: (to: string | -1, opts?: { replace?: boolean; state?: unknown }) => void;
   /** Back: history when there is some, otherwise the page above. */
   back: () => void;
+  /** How the page that's arriving now should move in (read once per page change). */
+  directionFor: (from: string, to: string, pop: boolean) => NavDirection;
 }
 
 const NavContext = createContext<NavApi | null>(null);
@@ -70,53 +65,40 @@ function hasHistory(): boolean {
 export function NavProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const pending = useRef<(() => void) | null>(null);
   const path = useRef(location.pathname);
   path.current = location.pathname;
+  /** Set by go/back/swipe just before the route changes. */
+  const intent = useRef<NavDirection | null>(null);
 
-  // The new page has rendered: give its data a moment to arrive, then let the slide run.
-  useLayoutEffect(() => {
-    const done = pending.current;
-    if (!done) return;
-    pending.current = null;
-    window.setTimeout(done, 70);
-  }, [location.key]);
-
-  const transition = useCallback((dir: NavDirection, update: () => void) => {
-    if (!canAnimate()) return update();
-    const root = document.documentElement;
-    root.dataset.nav = dir;
-    const start = (document as Document & { startViewTransition: StartViewTransition }).startViewTransition.bind(document);
-    const t = start(
-      () =>
-        new Promise<void>((resolve) => {
-          pending.current = resolve;
-          update();
-          // Never leave the screen frozen if the page doesn't change.
-          window.setTimeout(resolve, 450);
-        }),
-    );
-    void t.finished.finally(() => {
-      if (root.dataset.nav === dir) delete root.dataset.nav;
-    });
+  const directionFor = useCallback((from: string, to: string, pop: boolean): NavDirection => {
+    const set = intent.current;
+    intent.current = null;
+    if (set) return set;
+    // The browser's own back/forward (Safari's swipe already animated it): just switch.
+    if (pop) return 'none';
+    return directionBetween(from, to);
   }, []);
 
   const go = useCallback<NavApi['go']>(
     (to, opts) => {
-      if (to === -1) return transition('back', () => navigate(-1));
+      if (to === -1) {
+        intent.current = 'back';
+        return navigate(-1);
+      }
       if (to === path.current) return;
-      transition(directionBetween(path.current, to), () => navigate(to, opts));
+      intent.current = directionBetween(path.current, to);
+      navigate(to, opts);
     },
-    [navigate, transition],
+    [navigate],
   );
 
   const back = useCallback(() => {
     if (hasHistory()) go(-1);
     else {
-      const to = parentOf(path.current);
-      transition('back', () => navigate(to, { replace: true }));
+      intent.current = 'back';
+      navigate(parentOf(path.current), { replace: true });
     }
-  }, [go, navigate, transition]);
+  }, [go, navigate]);
 
   // Every in-app link gets the right slide: catch the click before the router does.
   useEffect(() => {
@@ -134,14 +116,15 @@ export function NavProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('click', onClick, true);
   }, [go]);
 
-  // After a swipe the page has already slid away: go back without a second slide.
+  // After a swipe the page has already slid away: the page below settles into place.
   const backNow = useCallback(() => {
+    intent.current = 'swiped';
     if (hasHistory()) navigate(-1);
     else navigate(parentOf(path.current), { replace: true });
   }, [navigate]);
 
   return (
-    <NavContext.Provider value={{ go, back }}>
+    <NavContext.Provider value={{ go, back, directionFor }}>
       {children}
       <SwipeBack onBack={backNow} />
     </NavContext.Provider>
