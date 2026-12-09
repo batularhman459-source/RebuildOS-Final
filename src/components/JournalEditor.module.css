@@ -20,8 +20,8 @@
   font-weight: 600;
   text-align: left;
   transition:
-    background-color 180ms var(--ease),
-    color 180ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .prompt[aria-pressed='true'] {

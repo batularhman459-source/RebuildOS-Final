@@ -16,13 +16,13 @@ import { activeDays, lastSevenDays } from '../core/progress';
 import type { Feeling } from '../core/types';
 import { closeDay } from '../data/closeDay';
 import { db } from '../data/db';
+import { DURATION, EASE_OUT, SPRING_POP } from '../app/motion';
 import styles from './DayCounted.module.css';
 
 const narrow = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'narrow' });
 const weekdayLong = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'long' });
 const dayOf = (t: number) => dayKey(new Date(t));
-const ease = [0.2, 0.8, 0.2, 1] as const;
-const pop = [0.34, 1.56, 0.64, 1] as const;
+
 
 const LINES: Record<Feeling, string> = {
   good: 'You did your main thing. That’s how it adds up.',
@@ -31,9 +31,15 @@ const LINES: Record<Feeling, string> = {
 };
 
 const rise: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: (delay: number) => ({ opacity: 1, y: 0, transition: { duration: 0.6, ease, delay } }),
+  hidden: { opacity: 0, y: 10 },
+  show: (delay: number) => ({ opacity: 1, y: 0, transition: { duration: DURATION.slow, ease: EASE_OUT, delay } }),
 };
+
+/**
+ * One short sequence (about 0.8 s): the star pops in with a single ring, the words rise,
+ * then today's star fills in the week. Nothing loops.
+ */
+const AT = { star: 0.05, title: 0.18, line: 0.26, week: 0.34, buttons: 0.42, fill: 0.6, count: 0.7 };
 
 /** The moment the day counts: once a day, after the main thing, its smaller version, or the minimum. */
 export function DayCounted() {
@@ -73,18 +79,27 @@ export function DayCounted() {
     <div className={styles.root}>
       <Stage glowTop="38%" aria-label="Day counted">
         <div className={styles.spacer} />
-        <motion.div ref={starRef} initial={{ opacity: 0, scale: 0.3, rotate: -30 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.8, ease: pop, delay: 0.1 }}>
-          <Star size={104} variant="gradient" />
-        </motion.div>
-        <motion.h1 className={styles.title} initial="hidden" animate="show" custom={0.3} variants={rise}>
+        <div className={styles.starWrap}>
+          <motion.span
+            className={styles.ring}
+            aria-hidden="true"
+            initial={{ opacity: 0.8, scale: 0.5 }}
+            animate={{ opacity: 0, scale: 2 }}
+            transition={{ duration: 0.9, ease: EASE_OUT, delay: AT.star + 0.12 }}
+          />
+          <motion.div ref={starRef} initial={{ opacity: 0, scale: 0.4, rotate: -24 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ ...SPRING_POP, delay: AT.star }}>
+            <Star size={104} variant="gradient" />
+          </motion.div>
+        </div>
+        <motion.h1 className={styles.title} initial="hidden" animate="show" custom={AT.title} variants={rise}>
           {data ? (milestoneFor(data.total)?.title ?? `Day ${data.total} counted.`) : 'Day counted.'}
         </motion.h1>
         {data && (
           <>
-            <motion.p className={styles.line} initial="hidden" animate="show" custom={0.38} variants={rise}>
+            <motion.p className={styles.line} initial="hidden" animate="show" custom={AT.line} variants={rise}>
               {milestoneFor(data.total)?.line ?? LINES[data.feeling]}
             </motion.p>
-            <motion.ol className={styles.week} aria-label="Last 7 days" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.5 }}>
+            <motion.ol className={styles.week} aria-label="Last 7 days" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DURATION.base, delay: AT.week }}>
               {data.week.days.map(({ day: d, active }) => {
                 const isToday = d === day;
                 const date = new Date(`${d}T12:00:00`);
@@ -97,7 +112,7 @@ export function DayCounted() {
                           className={styles.starFill}
                           initial={isToday ? { opacity: 0, scale: 0.2 } : false}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.6, ease: pop, delay: 0.95 }}
+                          transition={{ ...SPRING_POP, delay: AT.fill }}
                         >
                           <Star size={22} variant="solid" />
                         </motion.span>
@@ -110,13 +125,13 @@ export function DayCounted() {
                 );
               })}
             </motion.ol>
-            <motion.p className={styles.count} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 1.1 }}>
+            <motion.p className={styles.count} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: DURATION.base, delay: AT.count }}>
               Active on {data.week.activeCount} of the last 7 days
             </motion.p>
           </>
         )}
         <div className={styles.spacerLarge} />
-        <motion.div className={styles.buttons} initial="hidden" animate="show" custom={0.7} variants={rise}>
+        <motion.div className={styles.buttons} initial="hidden" animate="show" custom={AT.buttons} variants={rise}>
           <button
             type="button"
             className={styles.primary}

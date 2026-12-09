@@ -19,8 +19,8 @@
   color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
   transition:
-    background-color 200ms var(--ease),
-    color 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .on {

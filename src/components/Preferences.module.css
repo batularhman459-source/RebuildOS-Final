@@ -55,7 +55,7 @@
   background: var(--surface-muted);
   border: 1px solid var(--hairline-frosted);
   cursor: pointer;
-  transition: background-color 200ms var(--ease);
+  transition: background-color var(--dur-standard) var(--ease);
 }
 
 .switch::after {
@@ -68,7 +68,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  transition: translate 220ms var(--ease);
+  transition: translate var(--dur-standard) var(--ease);
 }
 
 .switch:checked {

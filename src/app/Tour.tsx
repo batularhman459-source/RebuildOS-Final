@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT } from './motion';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -133,7 +134,7 @@ export function Tour() {
             style={below ? { top: box.top + box.height + 12 } : { bottom: window.innerHeight - box.top + 12 }}
             initial={{ opacity: 0, y: below ? -6 : 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
           >
             <p className={styles.count}>
               {index + 1} of {steps.length}

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT } from '../app/motion';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -27,7 +28,7 @@ import { useNow } from '../data/useNow';
 import { useWakeLock } from '../data/useWakeLock';
 import styles from './Focus.module.css';
 
-const ease = [0.2, 0.8, 0.2, 1] as const;
+const ease = EASE_OUT;
 
 interface Finished {
   session: FocusSession;

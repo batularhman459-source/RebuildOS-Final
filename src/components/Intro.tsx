@@ -1,4 +1,5 @@
 import { motion, type Variants } from 'motion/react';
+import { EASE_OUT } from '../app/motion';
 import { Star } from './Star';
 import styles from './Intro.module.css';
 
@@ -25,8 +26,8 @@ const ROWS = [
   },
 ] as const;
 
-const ease = [0.2, 0.8, 0.2, 1] as const;
-const list: Variants = { show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } };
+const ease = EASE_OUT;
+const list: Variants = { show: { transition: { staggerChildren: 0.05, delayChildren: 0.15 } } };
 const item: Variants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } } };
 
 export function Intro({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {

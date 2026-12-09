@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { useSheets } from '../app/sheets';
@@ -142,9 +143,11 @@ export function Plan() {
         {otherTasks.length > 0 ? (
           <Card>
             <ul className={own.cardList}>
-              {otherTasks.map((a) => (
-                <ActionRow key={a.id} action={a} goal={goalTitle(a)} meta={whenOf(a)} />
-              ))}
+              <AnimatePresence initial={false}>
+                {otherTasks.map((a) => (
+                  <ActionRow key={a.id} action={a} goal={goalTitle(a)} meta={whenOf(a)} />
+                ))}
+              </AnimatePresence>
             </ul>
           </Card>
         ) : (

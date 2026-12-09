@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT, DURATION } from '../app/motion';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -43,7 +44,7 @@ function greeting(hour: number): string {
   return 'Good evening';
 }
 const dayOf = (t: number) => dayKey(new Date(t));
-const ease = [0.2, 0.8, 0.2, 1] as const;
+const ease = EASE_OUT;
 /** Stage content: the block fades out quickly, then its lines rise in one after another. */
 const enter = {
   initial: 'hidden',
@@ -51,14 +52,14 @@ const enter = {
   exit: 'gone',
   variants: {
     hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { duration: 0.2, staggerChildren: 0.07 } },
+    show: { opacity: 1, transition: { duration: 0.2, staggerChildren: 0.05 } },
     gone: { opacity: 0, transition: { duration: 0.16 } },
   },
 } as const;
 const line = {
   variants: {
-    hidden: { opacity: 0, y: 14 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0, transition: { duration: DURATION.slow, ease } },
   },
 } as const;
 const FEELING_LABEL: Record<Feeling, string> = { good: 'Good day', okay: 'Okay day', rough: 'Rough day' };
@@ -272,12 +273,14 @@ export function Today() {
         )}
         {view && !small && !closed && listOpen.length + doneExtras.length > 0 && (
           <ul className={styles.moreList}>
-            {listOpen.map((a) => (
-              <ActionRow key={a.id} action={a} goal={missionOf(a)?.title} meta={a.time ?? (a.estimateMinutes ? `${a.estimateMinutes} min` : undefined)} />
-            ))}
-            {doneExtras.map((a) => (
-              <ActionRow key={a.id} action={a} />
-            ))}
+            <AnimatePresence initial={false}>
+              {listOpen.map((a) => (
+                <ActionRow key={a.id} action={a} goal={missionOf(a)?.title} meta={a.time ?? (a.estimateMinutes ? `${a.estimateMinutes} min` : undefined)} />
+              ))}
+              {doneExtras.map((a) => (
+                <ActionRow key={a.id} action={a} />
+              ))}
+            </AnimatePresence>
           </ul>
         )}
         {view && !closed && (

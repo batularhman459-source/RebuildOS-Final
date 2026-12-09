@@ -180,6 +180,40 @@
   transition: opacity 400ms var(--ease);
 }
 
+/* Landing after the flight: a small impact and one ring, no gap. */
+.todayLanded {
+  animation: land 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes land {
+  from {
+    scale: 1.45;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--apricot-light);
+  pointer-events: none;
+  animation: ring 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ring {
+  from {
+    scale: 0.4;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
+
 /* Today's star waits while the one from Day counted flies in. */
 .todayHidden {
   opacity: 0;
@@ -191,6 +225,8 @@
   top: 0;
   z-index: 40;
   pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
   filter: drop-shadow(0 0 18px rgba(255, 227, 204, 0.55));
 }
 

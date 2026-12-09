@@ -22,6 +22,22 @@
   min-height: var(--space-8);
 }
 
+.starWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* One soft ring when the star arrives. */
+.ring {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 2px solid var(--apricot-light);
+  pointer-events: none;
+}
+
 .title {
   margin-top: 28px;
   font-family: var(--font-display);

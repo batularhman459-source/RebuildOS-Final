@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { EASE_OUT } from '../app/motion';
 import type { GoalProgress } from '../core/goals';
 import styles from './GoalProgressBar.module.css';
 
@@ -19,7 +20,7 @@ export function GoalProgressBar({ progress, large = false }: GoalProgressBarProp
           className={styles.fill}
           initial={false}
           animate={{ scaleX: progress.fraction }}
-          transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
         />
       </div>
       <span className={styles.label}>{progress.label}</span>

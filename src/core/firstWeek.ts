@@ -42,6 +42,7 @@ export const RELEASES: Release[] = [
       'Setup lets you add your own tasks and habits',
       'A short tour shows where everything is (Settings → Show me around)',
       'No weekly check-in on your very first day',
+      'Smoother everywhere: pages slide like an iPhone app, sheets follow your finger, the sky moves without stutter',
     ],
   },
   {

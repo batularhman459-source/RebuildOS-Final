@@ -192,8 +192,8 @@ span.round {
   font-size: 15px;
   font-weight: 600;
   transition:
-    background-color 180ms var(--ease),
-    color 180ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .chip[aria-pressed='true'] {
@@ -251,7 +251,7 @@ span.round {
   border-radius: var(--radius-lg);
   border: 1px solid var(--hairline-frosted);
   background: var(--surface);
-  transition: opacity 200ms var(--ease);
+  transition: opacity var(--dur-standard) var(--ease);
 }
 
 .goalPaused {
@@ -275,8 +275,8 @@ span.round {
   border-radius: 50%;
   border: 1.5px solid var(--control-outline);
   transition:
-    border-color 180ms var(--ease),
-    border-width 180ms var(--ease);
+    border-color var(--dur-standard) var(--ease),
+    border-width var(--dur-standard) var(--ease);
 }
 
 .radioOn {

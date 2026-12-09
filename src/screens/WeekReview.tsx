@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT } from '../app/motion';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -130,7 +131,7 @@ export function WeekReview() {
           initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -16 }}
-          transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.22, ease: EASE_OUT }}
         >
           {step === 1 && (
             <>
@@ -143,7 +144,7 @@ export function WeekReview() {
                       aria-label={`${weekdayLong.format(new Date(`${day}T12:00:00`))}: ${active ? 'active' : 'not active'}`}
                       initial={{ opacity: 0, scale: 0.4 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.5, delay: 0.1 + i * 0.05, ease: [0.34, 1.56, 0.64, 1] }}
+                      transition={{ duration: 0.4, delay: 0.1 + i * 0.05, ease: [0.34, 1.56, 0.64, 1] }}
                     >
                       <Star size={22} variant={active ? 'solid' : 'empty'} />
                       <span aria-hidden="true">{narrow.format(new Date(`${day}T12:00:00`))}</span>
@@ -237,7 +238,7 @@ export function WeekReview() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+                      transition={{ duration: 0.3, ease: EASE_OUT }}
                     >
                       {TIPS[b]}
                     </motion.p>

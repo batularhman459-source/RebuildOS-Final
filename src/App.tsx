@@ -212,8 +212,17 @@ function PageTransitions({ children }: { children: (location: Location) => React
   useLayoutEffect(() => {
     for (const el of document.querySelectorAll<HTMLElement>('main [data-page]')) {
       // On the contents, not the page: motion keeps the popped-out page itself in place.
+      if (el.dataset.page === current.key) {
+        // Coming straight back to a page that was still leaving: make it whole again.
+        el.inert = false;
+        const inner = el.firstElementChild as HTMLElement | null;
+        if (inner) inner.style.top = '';
+        continue;
+      }
       const inner = el.firstElementChild as HTMLElement | null;
-      if (el.dataset.page !== current.key && inner) inner.style.top = `${-current.custom.scroll}px`;
+      if (inner) inner.style.top = `${-current.custom.scroll}px`;
+      // A page on its way out can't be tapped or read any more.
+      el.inert = true;
     }
     window.scrollTo(0, 0);
     scrollY.current = 0;

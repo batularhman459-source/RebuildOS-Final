@@ -70,10 +70,10 @@
   color: var(--on-stage);
   text-align: left;
   transition:
-    background-color 200ms var(--ease),
-    color 200ms var(--ease),
-    border-color 200ms var(--ease),
-    scale 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease),
+    border-color var(--dur-standard) var(--ease),
+    scale var(--dur-standard) var(--ease);
 }
 
 .areaOn {
@@ -90,7 +90,7 @@
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.1);
-  transition: background-color 200ms var(--ease);
+  transition: background-color var(--dur-standard) var(--ease);
 }
 
 .areaOn .areaIcon {
@@ -168,8 +168,8 @@
   font-size: 14px;
   font-weight: 600;
   transition:
-    background-color 200ms var(--ease),
-    color 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .chip[aria-pressed='true'] {
@@ -262,7 +262,7 @@
   place-items: center;
   background: var(--on-stage);
   color: var(--stage);
-  transition: opacity 200ms var(--ease);
+  transition: opacity var(--dur-standard) var(--ease);
 }
 
 .addButton:disabled {
@@ -291,8 +291,8 @@
   color: var(--on-stage);
   text-align: left;
   transition:
-    background-color 200ms var(--ease),
-    border-color 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    border-color var(--dur-standard) var(--ease);
 }
 
 .pickRow:active {
@@ -314,9 +314,9 @@
   border: 1.5px solid rgba(255, 255, 255, 0.35);
   color: transparent;
   transition:
-    background-color 200ms var(--ease),
-    border-color 200ms var(--ease),
-    color 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    border-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .pickOn .check {

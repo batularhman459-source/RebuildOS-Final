@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { EASE_OUT } from './motion';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './undo.module.css';
 
@@ -38,10 +39,10 @@ export function UndoProvider({ children }: { children: ReactNode }) {
             <motion.div
               key={current.id}
               className={styles.bar}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 16 }}
-              transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
             >
               <span className={styles.message}>{current.message}</span>
               <button

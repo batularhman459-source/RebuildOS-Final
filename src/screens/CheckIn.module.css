@@ -64,11 +64,11 @@
   color: var(--on-stage);
   text-align: left;
   transition:
-    background-color 220ms var(--ease),
-    color 220ms var(--ease),
-    border-color 220ms var(--ease),
-    scale 220ms var(--ease),
-    opacity 220ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease),
+    border-color var(--dur-standard) var(--ease),
+    scale var(--dur-standard) var(--ease),
+    opacity var(--dur-standard) var(--ease);
 }
 
 .option:active {
@@ -94,7 +94,7 @@
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.1);
-  transition: background-color 220ms var(--ease);
+  transition: background-color var(--dur-standard) var(--ease);
 }
 
 .picked .icon {
@@ -117,7 +117,7 @@
 .optionText {
   font-size: 14px;
   color: var(--on-stage-muted);
-  transition: color 220ms var(--ease);
+  transition: color var(--dur-standard) var(--ease);
 }
 
 .picked .optionText {

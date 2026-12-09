@@ -61,9 +61,9 @@
   --radius-pill: 9999px;
 
   /* Motion */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* = EASE_OUT in src/app/motion.ts */
   --dur-press: 120ms;
-  --dur-standard: 240ms;
+  --dur-standard: 200ms;
   --dur-stage: 420ms;
 
   /* Effects */

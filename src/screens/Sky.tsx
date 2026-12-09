@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT, DURATION } from '../app/motion';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -19,7 +20,7 @@ const dayOf = (t: number) => dayKey(new Date(t));
 const monthName = new Intl.DateTimeFormat(APP_LOCALE, { month: 'short' });
 /** Layout steps per second: calm, and the same on 60 Hz and 120 Hz screens. */
 const STEP_MS = 1000 / 30;
-const ease = [0.2, 0.8, 0.2, 1] as const;
+const ease = EASE_OUT;
 
 const FILL: Record<StarKind, string> = {
   good: '#F49A70',
@@ -60,7 +61,7 @@ export function Sky() {
       <div className={styles.content}>
         {data && (
           <>
-            <motion.header className={styles.header} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+            <motion.header className={styles.header} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: DURATION.slow, ease }}>
               <button
                 type="button"
                 className={`${styles.gear} ${styles.share}`}
@@ -94,7 +95,7 @@ export function Sky() {
               </p>
             </motion.header>
 
-            <SkyGraph today={today} active={data.active} feelings={data.feelings} since={data.since} todayShown={landed} onReady={(v) => (current.current = v)} />
+            <SkyGraph today={today} active={data.active} feelings={data.feelings} since={data.since} todayShown={landed} flew={!!arrived} onReady={(v) => (current.current = v)} />
             {arrived && !landed && <FlyingStar from={arrived} target={current} onLand={() => setLanded(true)} />}
 
             <p className={styles.legend}>
@@ -113,13 +114,15 @@ interface GraphProps {
   onReady: (v: { sky: SkyModel; width: number; height: number; box: HTMLDivElement | null }) => void;
   /** False while today's star is still flying in from Day counted. */
   todayShown: boolean;
+  /** Today's star came flying in: it lands with a small impact instead of popping up. */
+  flew: boolean;
   today: DayKey;
   active: ReadonlySet<DayKey>;
   feelings: ReadonlyMap<DayKey, Feeling>;
   since: DayKey;
 }
 
-function SkyGraph({ today, active, feelings, since, onReady, todayShown }: GraphProps) {
+function SkyGraph({ today, active, feelings, since, onReady, todayShown, flew }: GraphProps) {
   const box = useRef<HTMLDivElement>(null);
   const stars = useRef<(HTMLSpanElement | null)[]>([]);
   const lines = useRef<(SVGLineElement | null)[]>([]);
@@ -144,39 +147,54 @@ function SkyGraph({ today, active, feelings, since, onReady, todayShown }: Graph
     [width, HEIGHT, today, key, since],
   );
 
-  function paint(s: SkyModel) {
-    const lit = sim.current.held !== undefined ? neighbours(s, sim.current.held) : undefined;
-    s.nodes.forEach((n, i) => {
+  /** Where each star was one step ago, to draw smoothly between steps. */
+  const prev = useRef<{ x: number; y: number }[]>([]);
+
+  /**
+   * Draws the sky. `t` (0–1) is how far the screen is between the last two physics
+   * steps: stars are drawn in between, so the motion is smooth at 60 or 120 frames a
+   * second although the layout only steps 30 times a second.
+   */
+  function paint(s: SkyModel, t = 1) {
+    const held = sim.current.held;
+    const shown = s.nodes.map((n, i) => {
+      const p = prev.current[i];
+      // The star under your finger follows it exactly.
+      if (!p || i === held || t >= 1) return { ...n };
+      return { ...n, x: p.x + (n.x - p.x) * t, y: p.y + (n.y - p.y) * t };
+    });
+    const lit = held !== undefined ? neighbours(s, held) : undefined;
+    shown.forEach((n, i) => {
       const el = stars.current[i];
       if (!el) return;
       const size = STAR_SIZE[n.kind] + (n.today && n.kind !== 'none' ? 8 : 0);
-      el.style.transform = `translate3d(${n.x - size / 2}px, ${n.y - size / 2}px, 0)`;
+      el.style.transform = `translate3d(${(n.x - size / 2).toFixed(2)}px, ${(n.y - size / 2).toFixed(2)}px, 0)`;
       el.style.opacity = lit && !lit.has(i) ? '0.3' : '1';
     });
-    for (const [key, c] of monthCentres(s)) {
+    for (const [key, c] of monthCentres({ ...s, nodes: shown })) {
       const el = labels.current.get(key);
       if (!el) continue;
-      el.style.transform = `translate3d(${Math.round(c.x)}px, ${Math.round(c.y - 34)}px, 0) translateX(-50%)`;
+      el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${(c.y - 34).toFixed(1)}px, 0) translateX(-50%)`;
       el.style.opacity = lit ? '0.15' : c.count >= 3 ? '1' : '0';
     }
     s.links.forEach(([a, b], i) => {
       const el = lines.current[i];
       if (!el) return;
-      const p = s.nodes[a]!;
-      const q = s.nodes[b]!;
+      const p = shown[a]!;
+      const q = shown[b]!;
       el.setAttribute('x1', p.x.toFixed(1));
       el.setAttribute('y1', p.y.toFixed(1));
       el.setAttribute('x2', q.x.toFixed(1));
       el.setAttribute('y2', q.y.toFixed(1));
-      const on = lit && (lit.has(a) && lit.has(b)) && (a === sim.current.held || b === sim.current.held);
+      const on = lit && (lit.has(a) && lit.has(b)) && (a === held || b === held);
       el.setAttribute('stroke', on ? 'rgba(255,227,204,0.7)' : lit ? 'rgba(255,227,204,0.07)' : 'rgba(255,227,204,0.18)');
     });
   }
 
   /**
    * Runs the layout at a fixed 30 steps a second whatever the screen's refresh rate
-   * (an iPhone Pro draws 120 frames a second, which made the sky race), and draws on
-   * each frame. Stops when the sky is still.
+   * (an iPhone Pro draws 120 frames a second, which made the sky race), and draws every
+   * frame in between. Stops when the sky is still.
    */
   function run() {
     const s = sky;
@@ -186,14 +204,14 @@ function SkyGraph({ today, active, feelings, since, onReady, todayShown }: Graph
     const frame = (now: number) => {
       pending = Math.min(pending + (now - last), 200);
       last = now;
-      let stepped = false;
       while (pending >= STEP_MS) {
+        prev.current = s.nodes.map((n) => ({ x: n.x, y: n.y }));
         sim.current.alpha = stepSky(s, sim.current.alpha, width, HEIGHT, sim.current.held !== undefined);
         pending -= STEP_MS;
-        stepped = true;
       }
-      if (stepped || sim.current.held !== undefined) paint(s);
-      sim.current.raf = sim.current.alpha > SKY_REST || sim.current.held !== undefined ? requestAnimationFrame(frame) : 0;
+      const moving = sim.current.alpha > SKY_REST || sim.current.held !== undefined;
+      paint(s, moving ? pending / STEP_MS : 1);
+      sim.current.raf = moving ? requestAnimationFrame(frame) : 0;
     };
     sim.current.raf = requestAnimationFrame(frame);
   }
@@ -298,10 +316,11 @@ function SkyGraph({ today, active, feelings, since, onReady, todayShown }: Graph
                   viewBox="0 0 24 24"
                   width={size}
                   height={size}
-                  className={n.today && n.kind !== 'none' ? (todayShown ? styles.todayStar : styles.todayHidden) : undefined}
+                  className={n.today && n.kind !== 'none' ? (todayShown ? (flew ? styles.todayLanded : styles.todayStar) : styles.todayHidden) : undefined}
                 >
                   <path d={STAR_PATH} fill={n.today && n.kind !== 'none' ? '#FFE3CC' : FILL[n.kind]} />
                 </svg>
+                {n.today && n.kind !== 'none' && flew && todayShown && <span className={styles.ring} />}
               </span>
             );
           })}
@@ -334,11 +353,14 @@ function FlyingStar({
       landRef.current();
       return;
     }
-    const WAIT = 350;
-    const FLY = 1000;
+    // The page fades in first, then the star is thrown into place: it speeds up, arcs,
+    // and slows down as it reaches its spot. Only transform changes (cheap on iPhone).
+    const WAIT = 220;
+    const FLY = 760;
+    const LANDED = 26;
     const start = performance.now();
     let raf = 0;
-    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const frame = (now: number) => {
       const node = el.current;
       const t = target.current;
@@ -350,12 +372,10 @@ function FlyingStar({
       const k = ease(p);
       const toX = rect && todayNode ? rect.left + todayNode.x : from.x;
       const toY = rect && todayNode ? rect.top + todayNode.y : from.y;
-      const size = from.size + (26 - from.size) * k;
+      const scale = (from.size + (LANDED - from.size) * k) / from.size;
       const x = from.x + (toX - from.x) * k;
-      const y = from.y + (toY - from.y) * k - Math.sin(Math.PI * k) * 60;
-      node.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0)`;
-      node.style.width = `${size}px`;
-      node.style.height = `${size}px`;
+      const y = from.y + (toY - from.y) * k - Math.sin(Math.PI * k) * 70;
+      node.style.transform = `translate3d(${x - from.size / 2}px, ${y - from.size / 2}px, 0) scale(${scale}) rotate(${k * 180}deg)`;
       if (p < 1) raf = requestAnimationFrame(frame);
       else landRef.current();
     };
@@ -364,7 +384,7 @@ function FlyingStar({
   }, [from, target]);
 
   return (
-    <div ref={el} className={styles.flying} aria-hidden="true">
+    <div ref={el} className={styles.flying} style={{ width: from.size, height: from.size, transform: `translate3d(${from.x - from.size / 2}px, ${from.y - from.size / 2}px, 0)` }} aria-hidden="true">
       <Star size={104} variant="gradient" />
     </div>
   );

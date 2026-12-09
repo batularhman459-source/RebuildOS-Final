@@ -1,4 +1,5 @@
 import { motion, type Variants } from 'motion/react';
+import { EASE_OUT, DURATION } from '../app/motion';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDay } from '../app/day';
@@ -12,7 +13,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import styles from './CheckIn.module.css';
 
 const longDate = new Intl.DateTimeFormat(APP_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
-const ease = [0.2, 0.8, 0.2, 1] as const;
+const ease = EASE_OUT;
 
 const OPTIONS: { feeling: Feeling; title: string; text: string; icon: string }[] = [
   {
@@ -30,10 +31,10 @@ const OPTIONS: { feeling: Feeling; title: string; text: string; icon: string }[]
   },
 ];
 
-const list: Variants = { show: { transition: { staggerChildren: 0.08, delayChildren: 0.18 } } };
+const list: Variants = { show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } };
 const item: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: DURATION.slow, ease } },
 };
 
 /**
@@ -57,7 +58,7 @@ export function CheckIn() {
   return (
     <div className={styles.root}>
       <Stage glowTop="58%" aria-label="Check in">
-        <motion.p className={styles.date} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+        <motion.p className={styles.date} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
           {longDate.format(new Date())}
         </motion.p>
         <div className={styles.spacer} />
@@ -93,7 +94,7 @@ export function CheckIn() {
           ))}
         </motion.div>
         <div className={styles.spacer} />
-        <motion.p className={styles.foot} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.5 }}>
+        <motion.p className={styles.foot} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.5 }}>
           You can change it any time
         </motion.p>
       </Stage>

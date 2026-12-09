@@ -274,7 +274,7 @@ test('four tabs; the Sky tab holds your stars and your journal', async ({ page }
   await nav.getByRole('link', { name: 'Sky' }).click();
   await page.getByRole('link', { name: 'Settings' }).click();
   await expect(nav.getByRole('link', { name: 'Sky' })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Sky' }).click();
+  await page.getByRole('button', { name: 'Sky', exact: true }).click();
   await expect(page).toHaveURL(/\/sky$/);
 });
 
@@ -528,7 +528,7 @@ test('journal: write about today, find it again, and open a day from a star', as
   await sky.isVisible();
   await page.mouse.click(star.x, star.y);
   await expect(page).toHaveURL(/\/day\/\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByText('Counted')).toBeVisible();
+  await expect(page.getByText('Counted', { exact: true })).toBeVisible();
   await expect(page.getByText('Done: Write landing page copy')).toBeVisible();
   await expect(page.getByLabel(/^Journal for today/)).toHaveValue('Wrote the landing page before lunch.');
 });

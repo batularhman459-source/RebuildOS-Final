@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { APPEAR, DURATION, EASE_OUT, SPRING_SNAP } from '../app/motion';
 import { useRef, type PointerEvent, type ReactNode } from 'react';
 import type { Action } from '../core/types';
 import { completeAction, deleteAction, reopenAction, restoreAction } from '../data/actions';
@@ -39,7 +40,7 @@ export function ActionRow({ action, meta, goal, handle, bare = false }: ActionRo
   function setOffset(dx: number, animate: boolean) {
     const el = front.current;
     if (!el) return;
-    el.style.transition = animate ? 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+    el.style.transition = animate ? 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
     el.style.transform = dx ? `translate3d(${dx}px, 0, 0)` : '';
     const row = el.parentElement;
     if (row) row.dataset.swipe = dx > 0 ? 'right' : dx < 0 ? 'left' : '';
@@ -124,7 +125,7 @@ export function ActionRow({ action, meta, goal, handle, bare = false }: ActionRo
           initial={false}
           className={`${styles.circle} ${done ? styles.circleDone : ''}`}
           animate={done ? { scale: [1, 1.22, 1] } : { scale: 1 }}
-          transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.32, ease: EASE_OUT }}
         >
           {done && (
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -132,7 +133,7 @@ export function ActionRow({ action, meta, goal, handle, bare = false }: ActionRo
                 d="M5 12.5l4.5 4.5L19 7.5"
                 initial={doneAtMount ? false : { pathLength: 0 }}
                 animate={{ pathLength: 1 }}
-                transition={{ duration: 0.24, delay: 0.06, ease: 'easeOut' }}
+                transition={{ duration: 0.24, delay: 0.06, ease: EASE_OUT }}
               />
             </svg>
           )}
@@ -164,7 +165,15 @@ export function ActionRow({ action, meta, goal, handle, bare = false }: ActionRo
 function Row({ bare, children }: { bare: boolean; children: ReactNode }) {
   if (bare) return <div className={`${styles.row} ${styles.swipeRow}`}>{children}</div>;
   return (
-    <motion.li layout="position" className={`${styles.row} ${styles.swipeRow}`} transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}>
+    <motion.li
+      layout="position"
+      className={`${styles.row} ${styles.swipeRow}`}
+      // New rows fade in; a removed row folds away so the rows below slide up (lists wrap rows in AnimatePresence).
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, height: 0, minHeight: 0, borderBottomWidth: 0, transition: { duration: DURATION.base, ease: EASE_OUT } }}
+      transition={{ ...SPRING_SNAP, opacity: APPEAR }}
+    >
       {children}
     </motion.li>
   );

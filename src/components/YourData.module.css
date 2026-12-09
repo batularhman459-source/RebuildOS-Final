@@ -98,8 +98,8 @@
   font-weight: 600;
   color: var(--ink-secondary);
   transition:
-    background-color 200ms var(--ease),
-    color 200ms var(--ease);
+    background-color var(--dur-standard) var(--ease),
+    color var(--dur-standard) var(--ease);
 }
 
 .segment[aria-checked='true'] {

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { EASE_OUT } from '../app/motion';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { Stage } from '../components/Stage';
@@ -27,9 +28,9 @@ export function Welcome() {
         <div style={{ flex: 1 }} />
         <motion.div
           className={styles.body}
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+          transition={{ duration: 0.4, ease: EASE_OUT }}
         >
           <Star size={112} variant="gradient" />
           <h1 className={styles.title}>

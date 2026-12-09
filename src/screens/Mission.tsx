@@ -171,9 +171,11 @@ export function Mission() {
           </button>
           {showDone && (
             <ul className={own.list}>
-              {done.map((a) => (
-                <ActionRow key={a.id} action={a} />
-              ))}
+              <AnimatePresence initial={false}>
+                {done.map((a) => (
+                  <ActionRow key={a.id} action={a} />
+                ))}
+              </AnimatePresence>
             </ul>
           )}
         </section>
@@ -366,7 +368,7 @@ function MissionComplete({ mission, done, focusMs, onClose }: { mission: Mission
     <motion.div className={own.complete} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
       <Stage glowTop="40%" aria-label="Goal complete">
         <div style={{ flex: 1 }} />
-        <motion.div className={own.completeBody} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.4 }}>
+        <motion.div className={own.completeBody} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.4 }}>
           <Star size={72} variant="gradient" />
           <h1 className={own.completeTitle}>
             Goal <i>complete.</i>

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { APPEAR, SPRING_MOVE } from '../app/motion';
 import styles from './Sheet.module.css';
 
 interface SheetProps {
@@ -10,9 +11,6 @@ interface SheetProps {
   label: string;
   children: ReactNode;
 }
-
-/** iOS sheet timing: quick start, long gentle settle. */
-const SHEET_EASE = [0.32, 0.72, 0, 1] as const;
 
 /**
  * Bottom sheet with a scrim. Close it with Escape, by tapping the scrim, or by dragging
@@ -47,8 +45,8 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            transition={APPEAR}
+            exit={{ opacity: 0, transition: { duration: 0.28 } }}
           />
           <motion.div
             role="dialog"
@@ -56,8 +54,9 @@ export function Sheet({ open, onClose, label, children }: SheetProps) {
             aria-label={label}
             className={styles.panel}
             initial={{ y: '100%' }}
-            animate={{ y: 0, transition: { duration: 0.42, ease: SHEET_EASE } }}
-            exit={{ y: '100%', transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
+            // Springs keep the speed of a flick: a fast swipe down leaves fast.
+            animate={{ y: 0, transition: SPRING_MOVE }}
+            exit={{ y: '100%', transition: { type: 'spring', duration: 0.32, bounce: 0 } }}
             drag="y"
             dragControls={drag}
             dragListener={false}

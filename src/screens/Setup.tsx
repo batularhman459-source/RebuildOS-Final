@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { EASE_OUT } from '../app/motion';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Stage } from '../components/Stage';
@@ -14,7 +15,7 @@ import { markTourDue } from '../data/tour';
 import styles from './Setup.module.css';
 
 type Key = AreaId | 'own';
-const ease = [0.2, 0.8, 0.2, 1] as const;
+const ease = EASE_OUT;
 
 const ICONS: Record<Key, string> = {
   fitness: 'M6 7v10 M18 7v10 M3 10v4 M21 10v4 M6 12h12',
@@ -31,7 +32,7 @@ const ICONS: Record<Key, string> = {
 const OPTIONS: { key: Key; label: string }[] = [...AREAS.map((a) => ({ key: a.id as Key, label: a.label })), { key: 'own', label: 'Something else' }];
 
 const grid: Variants = { show: { transition: { staggerChildren: 0.04, delayChildren: 0.12 } } };
-const tile: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } } };
+const tile: Variants = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease } } };
 
 /** Habits anyone might want, offered after the area's own. */
 const COMMON_HABITS: { title: string; schedule: HabitSchedule }[] = [
@@ -126,7 +127,7 @@ export function Setup() {
       </svg>
     </button>
   );
-  const rise = (delay = 0) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay, ease } });
+  const rise = (delay = 0) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4, delay, ease } });
   const leave = { exit: { opacity: 0, transition: { duration: 0.15 } } };
 
   return (
