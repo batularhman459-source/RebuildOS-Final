@@ -1,6 +1,6 @@
 # PLAN.md — the restart
 
-_Status: **draft, waiting for your approval.** No app code gets written until you approve this plan._
+_Status: **approved (10 Dec 2026).** We are in Phase 1: Design._
 _Last updated: 10 Dec 2026._
 
 This file is the one place where we write down **what we're building, why, and in what order.** If a decision changes, we change it here first, then in the app. The old docs (`docs/product-brief.md`, `DESIGN.md`, `docs/architecture.md`) describe the old app and are now **reference only**.
@@ -133,7 +133,7 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 ### Phase 0: Plan
 - [x] Interview: why, who, recovery, days, goals, screens, beta
 - [x] Write `PLAN.md`
-- [ ] **You approve this plan**
+- [x] **You approve this plan**
 
 ### Phase 1: Design (no app code)
 - [ ] Study the three references together (Lazy Weather, Nothing X, Apple product pages): what exactly we take from each
