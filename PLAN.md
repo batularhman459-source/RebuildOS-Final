@@ -141,7 +141,7 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 - [x] Install the Apple design skill in the project
 - [x] Pick a new name: **Lysen**
 - [ ] Check a domain for Lysen is free
-- [ ] Moodboard: pick a direction for the look (round 1: `design/moodboard-1/`, three directions)
+- [ ] Moodboard: pick a direction for the look (`design/moodboard/`: round 1 had three directions, too busy; round 2 is "Warm light")
 - [ ] Design the symbol (hope and progress, only grows)
 - [ ] Write the design rules (`DESIGN.md`, new): type, colours for light and dark, spacing, motion, sounds
 - [ ] Decide navigation

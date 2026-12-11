@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 2 · Warm light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 900px; height: 1010px; box-sizing: border-box; padding: 40px; background: #E6E2DD; font-family: 'Outfit', sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; color: #1B1512">Warm light</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #5A4F47">One thing per screen. Your light grows from the centre: every lit dot is 5 minutes.</p>
+</div>
+<div style="display: flex; gap: 40px">
+
+<!-- DARK -->
+<div style="position: relative; width: 390px; height: 844px; border-radius: 52px; overflow: hidden; background: #0D0A08; color: #F7EFE8; box-sizing: border-box; padding: 60px 26px 24px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px">
+<span style="color: #A8988C">Friday 11</span>
+<button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #1C1612; color: #F7EFE8; font-size: 14px; font-weight: 400"><span style="width: 6px; height: 6px; border-radius: 3px; background: #FF7A3D"></span>Good day</button>
+</div>
+<div style="position: relative; align-self: center; width: 260px; height: 260px; margin-top: 40px">
+<div style="position: absolute; left: {{glowPos}}px; top: {{glowPos}}px; width: {{glowSize}}px; height: {{glowSize}}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,122,61,0.55) 0%, rgba(255,122,61,0.16) 45%, rgba(255,122,61,0) 70%)"></div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="120">
+<sc-if value="{{d.lit}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: {{d.xl}}px; top: {{d.yl}}px; width: 7px; height: 7px; border-radius: 4px; background: #FFE6D6"></div></sc-if>
+<sc-if value="{{d.off}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: {{d.xs}}px; top: {{d.ys}}px; width: 3px; height: 3px; border-radius: 2px; background: #3E332C"></div></sc-if>
+</sc-for>
+</div>
+<div style="align-self: center; margin-top: 10px; font-size: 64px; font-weight: 200; letter-spacing: -0.04em; line-height: 1">{{time}}</div>
+<div style="align-self: center; margin-top: 4px; font-size: 15px; color: #A8988C">today</div>
+<div style="margin-top: 44px">
+<div style="font-size: 14px; color: #A8988C">Next · Better grades</div>
+<div style="margin-top: 6px; font-size: 28px; font-weight: 400; letter-spacing: -0.03em">Study chapter 3</div>
+<div style="display: flex; gap: 10px; margin-top: 20px">
+<button style="flex: 1; height: 54px; border: 0; border-radius: 27px; background: #FF7A3D; color: #1A0D05; font-size: 17px; font-weight: 500">Start · 25 min</button>
+<button style="width: 96px; height: 54px; border: 0; border-radius: 27px; background: #1C1612; color: #F7EFE8; font-size: 17px; font-weight: 400">Done</button>
+</div>
+</div>
+<div style="margin-top: 20px; align-self: center; font-size: 14px; color: #A8988C">3 more today ⌄</div>
+<div style="margin-top: auto; align-self: center; display: flex; gap: 2px; padding: 5px; border-radius: 26px; background: #1C1612; font-size: 14px">
+<span style="padding: 10px 18px; border-radius: 21px; background: #F7EFE8; color: #0D0A08; font-weight: 500">Today</span><span style="padding: 10px 18px; color: #A8988C">Plan</span><span style="padding: 10px 18px; color: #A8988C">Progress</span>
+</div>
+</div>
+
+<!-- LIGHT -->
+<div style="position: relative; width: 390px; height: 844px; border-radius: 52px; overflow: hidden; background: #F5F0EA; color: #1B1512; box-sizing: border-box; padding: 60px 26px 24px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px">
+<span style="color: #6F6259">Friday 11</span>
+<button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #EAE3DA; color: #1B1512; font-size: 14px; font-weight: 400"><span style="width: 6px; height: 6px; border-radius: 3px; background: #E8622A"></span>Good day</button>
+</div>
+<div style="position: relative; align-self: center; width: 260px; height: 260px; margin-top: 40px">
+<div style="position: absolute; left: {{glowPos}}px; top: {{glowPos}}px; width: {{glowSize}}px; height: {{glowSize}}px; border-radius: 50%; background: radial-gradient(circle, rgba(255,122,61,0.28) 0%, rgba(255,122,61,0.08) 45%, rgba(255,122,61,0) 70%)"></div>
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="120">
+<sc-if value="{{d.lit}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: {{d.xl}}px; top: {{d.yl}}px; width: 7px; height: 7px; border-radius: 4px; background: #E8622A"></div></sc-if>
+<sc-if value="{{d.off}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: {{d.xs}}px; top: {{d.ys}}px; width: 3px; height: 3px; border-radius: 2px; background: #CFC4B9"></div></sc-if>
+</sc-for>
+</div>
+<div style="align-self: center; margin-top: 10px; font-size: 64px; font-weight: 200; letter-spacing: -0.04em; line-height: 1">{{time}}</div>
+<div style="align-self: center; margin-top: 4px; font-size: 15px; color: #6F6259">today</div>
+<div style="margin-top: 44px">
+<div style="font-size: 14px; color: #6F6259">Next · Better grades</div>
+<div style="margin-top: 6px; font-size: 28px; font-weight: 400; letter-spacing: -0.03em">Study chapter 3</div>
+<div style="display: flex; gap: 10px; margin-top: 20px">
+<button style="flex: 1; height: 54px; border: 0; border-radius: 27px; background: #1B1512; color: #FFF; font-size: 17px; font-weight: 500">Start · 25 min</button>
+<button style="width: 96px; height: 54px; border: 0; border-radius: 27px; background: #EAE3DA; color: #1B1512; font-size: 17px; font-weight: 400">Done</button>
+</div>
+</div>
+<div style="margin-top: 20px; align-self: center; font-size: 14px; color: #6F6259">3 more today ⌄</div>
+<div style="margin-top: auto; align-self: center; display: flex; gap: 2px; padding: 5px; border-radius: 26px; background: #EAE3DA; font-size: 14px">
+<span style="padding: 10px 18px; border-radius: 21px; background: #1B1512; color: #FFF; font-weight: 500">Today</span><span style="padding: 10px 18px; color: #6F6259">Plan</span><span style="padding: 10px 18px; color: #6F6259">Progress</span>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"minutes":{"editor":"range","default":70,"min":0,"max":480,"step":5,"unit":"min"},"$preview":{"width":900,"height":1010}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = this.props.minutes ?? 70;
+const lit = Math.round(m / 5);
+const pts = [];
+const step = 18, R = 122, c = 130;
+for (let j = -6; j <= 6; j++) {
+for (let i = -6; i <= 6; i++) {
+const gx = i * step, gy = j * step;
+const d = Math.hypot(gx, gy);
+if (d <= R) pts.push({ gx, gy, d: d + ((gx * 7 + gy * 13) % 5) * 0.01 });
+}
+}
+pts.sort((a, b) => a.d - b.d);
+const dots = pts.map((p, i) => ({
+lit: i < lit, off: i >= lit,
+xl: c + p.gx - 3.5, yl: c + p.gy - 3.5,
+xs: c + p.gx - 1.5, ys: c + p.gy - 1.5
+}));
+const reach = lit ? (pts[Math.min(lit, pts.length) - 1].d + 40) * 2 : 60;
+const glowSize = Math.round(Math.min(Math.max(reach, 80), 300) * 1.5);
+const glowPos = Math.round(c - glowSize / 2);
+const h = Math.floor(m / 60), r = m % 60;
+const time = h ? (r ? h + "h " + r + "m" : h + "h") : r + "m";
+return { dots, glowSize, glowPos, time };
+}
+}
+</script>
+</body>
+</html>
