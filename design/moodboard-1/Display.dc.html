@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B · Display</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 900px; height: 1010px; box-sizing: border-box; padding: 40px; background: #E6E5E2; font-family: 'Inter', sans-serif; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: #111">B · Display</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #4A4A48">Like an Apple product page. Huge, tight type; your task and your time are the hero; one electric blue.</p>
+</div>
+<div style="display: flex; gap: 40px">
+
+<!-- DARK -->
+<div style="width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: #000; color: #F5F5F7; box-sizing: border-box; padding: 60px 28px 20px; display: flex; flex-direction: column; font-family: 'Inter Tight', sans-serif">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 500">
+<span style="color: #A1A1A6">Fri 11 Dec · <span style="color: #F5F5F7">Good day</span></span>
+<span style="color: #A1A1A6"><span style="color: #F5F5F7">Guided</span> / My list</span>
+</div>
+<div style="margin-top: 48px">
+<div style="font-size: 17px; font-weight: 600; color: #6E9BFF">Next</div>
+<div style="margin-top: 6px; font-size: 54px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.98">Study<br>chapter 3.</div>
+<div style="margin-top: 12px; font-size: 17px; color: #A1A1A6">Better grades · 25 min</div>
+<div style="display: flex; align-items: center; gap: 24px; margin-top: 24px">
+<button style="height: 50px; padding: 0 26px; border: 0; border-radius: 25px; background: #2459F0; color: #FFF; font-size: 17px; font-weight: 600">Start timer</button>
+<button style="height: 50px; padding: 0 4px; border: 0; background: transparent; color: #6E9BFF; font-size: 17px; font-weight: 600">Done ›</button>
+</div>
+</div>
+<div style="margin-top: 52px">
+<div style="font-size: 84px; font-weight: 700; letter-spacing: -0.055em; line-height: 0.9">{{time}}</div>
+<div style="margin-top: 8px; font-size: 19px; font-weight: 500; color: #A1A1A6; letter-spacing: -0.01em">of real effort today. <span style="color: #F5F5F7">It adds up.</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px">
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 500"><span>Better grades</span><span style="color: #A1A1A6">40 min</span></div>
+<div style="margin-top: 6px; height: 4px; border-radius: 2px; background: #1D1D1F"><div style="width: 57%; height: 4px; border-radius: 2px; background: #2459F0"></div></div>
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 500"><span>Business</span><span style="color: #A1A1A6">30 min</span></div>
+<div style="margin-top: 6px; height: 4px; border-radius: 2px; background: #1D1D1F"><div style="width: 43%; height: 4px; border-radius: 2px; background: #2459F0"></div></div>
+</div>
+</div>
+</div>
+<div style="margin-top: 30px">
+<div style="display: flex; align-items: center; gap: 14px; height: 52px; border-top: 1px solid #1D1D1F; font-size: 17px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#2459F0"/><path d="M6.5 11.2l3 3 6-6.4" fill="none" stroke="#FFF" stroke-width="2"/></svg>
+<span style="flex: 1; color: #A1A1A6">Gym</span><span style="font-size: 14px; color: #A1A1A6">2 of 4 this week</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 52px; border-top: 1px solid #1D1D1F; font-size: 17px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#636366" stroke-width="1.5"/></svg>
+<span style="flex: 1">Fix website footer</span><span style="font-size: 14px; color: #A1A1A6">30 min</span>
+</div>
+</div>
+<div style="margin-top: auto; align-self: center; display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: #1C1C1E; font-size: 14px; font-weight: 600">
+<span style="padding: 10px 18px; border-radius: 20px; background: #F5F5F7; color: #000">Today</span><span style="padding: 10px 18px; color: #A1A1A6">Plan</span><span style="padding: 10px 18px; color: #A1A1A6">Progress</span>
+</div>
+</div>
+
+<!-- LIGHT -->
+<div style="width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: #FFF; color: #1D1D1F; box-sizing: border-box; padding: 60px 28px 20px; display: flex; flex-direction: column; font-family: 'Inter Tight', sans-serif">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 500">
+<span style="color: #6E6E73">Fri 11 Dec · <span style="color: #1D1D1F">Good day</span></span>
+<span style="color: #6E6E73"><span style="color: #1D1D1F">Guided</span> / My list</span>
+</div>
+<div style="margin-top: 48px">
+<div style="font-size: 17px; font-weight: 600; color: #1F54E0">Next</div>
+<div style="margin-top: 6px; font-size: 54px; font-weight: 700; letter-spacing: -0.05em; line-height: 0.98">Study<br>chapter 3.</div>
+<div style="margin-top: 12px; font-size: 17px; color: #6E6E73">Better grades · 25 min</div>
+<div style="display: flex; align-items: center; gap: 24px; margin-top: 24px">
+<button style="height: 50px; padding: 0 26px; border: 0; border-radius: 25px; background: #2459F0; color: #FFF; font-size: 17px; font-weight: 600">Start timer</button>
+<button style="height: 50px; padding: 0 4px; border: 0; background: transparent; color: #1F54E0; font-size: 17px; font-weight: 600">Done ›</button>
+</div>
+</div>
+<div style="margin-top: 52px">
+<div style="font-size: 84px; font-weight: 700; letter-spacing: -0.055em; line-height: 0.9">{{time}}</div>
+<div style="margin-top: 8px; font-size: 19px; font-weight: 500; color: #6E6E73; letter-spacing: -0.01em">of real effort today. <span style="color: #1D1D1F">It adds up.</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px">
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 500"><span>Better grades</span><span style="color: #6E6E73">40 min</span></div>
+<div style="margin-top: 6px; height: 4px; border-radius: 2px; background: #EDEDF0"><div style="width: 57%; height: 4px; border-radius: 2px; background: #2459F0"></div></div>
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 500"><span>Business</span><span style="color: #6E6E73">30 min</span></div>
+<div style="margin-top: 6px; height: 4px; border-radius: 2px; background: #EDEDF0"><div style="width: 43%; height: 4px; border-radius: 2px; background: #2459F0"></div></div>
+</div>
+</div>
+</div>
+<div style="margin-top: 30px">
+<div style="display: flex; align-items: center; gap: 14px; height: 52px; border-top: 1px solid #EDEDF0; font-size: 17px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="#2459F0"/><path d="M6.5 11.2l3 3 6-6.4" fill="none" stroke="#FFF" stroke-width="2"/></svg>
+<span style="flex: 1; color: #6E6E73">Gym</span><span style="font-size: 14px; color: #6E6E73">2 of 4 this week</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 52px; border-top: 1px solid #EDEDF0; font-size: 17px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="#AEAEB2" stroke-width="1.5"/></svg>
+<span style="flex: 1">Fix website footer</span><span style="font-size: 14px; color: #6E6E73">30 min</span>
+</div>
+</div>
+<div style="margin-top: auto; align-self: center; display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: #F2F2F4; font-size: 14px; font-weight: 600">
+<span style="padding: 10px 18px; border-radius: 20px; background: #1D1D1F; color: #FFF">Today</span><span style="padding: 10px 18px; color: #6E6E73">Plan</span><span style="padding: 10px 18px; color: #6E6E73">Progress</span>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"minutes":{"editor":"range","default":70,"min":0,"max":180,"step":5,"unit":"min"},"$preview":{"width":900,"height":1010}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = this.props.minutes ?? 70;
+const h = Math.floor(m / 60), r = m % 60;
+const time = h ? (r ? h + "h " + r + "m" : h + "h") : r + "m";
+return { time };
+}
+}
+</script>
+</body>
+</html>

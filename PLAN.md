@@ -60,8 +60,9 @@ Other rules:
 | Data safety | Backup to a file and restore from a file, in Settings. A gentle weekly backup reminder. |
 | Feedback | A Discord server for testers (you set it up later). |
 | Counting usage | **Friends phase:** nothing is tracked; just ask people. **Before the 100-person beta:** decide on a tiny anonymous counter ("a phone opened the app today", nothing else). |
-| Name | **"RebuildOS" is a working name only.** It feels too generic and rebuildos.app is taken. We pick a new name in the design phase. |
-| Look | Light and dark, following the phone's setting. Style references: **Lazy Weather**, the **Nothing X** app, **Apple's product pages**. |
+| Name | **Lysen** (chosen 11 Dec 2026). You checked it: no app or software trademark uses it. "Lys" means light in Norwegian and Danish. Still to check: a free domain. The code keeps "rebuildos" in places until we rename in Phase 2. |
+| Look | Light and dark, following the phone's setting. It should feel **sharp, premium and satisfying**, mostly black and white, with **one thing that stands out**. From **Lazy Weather**: simple, with its own stylised type and voice (standing out matters). From **Nothing X**: the precise "device" feel, like a native Apple-made app. From **Apple's product pages** (your favourite): big type and scroll animation. |
+| Design rules | We follow the **Apple design skill** (`.claude/skills/apple-design/`): instant feedback, springs, gestures you can interrupt, careful type. |
 | Old code | Stays on the branch for reference. Nothing from it is reused automatically. |
 
 ### The product
@@ -136,8 +137,11 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 - [x] **You approve this plan**
 
 ### Phase 1: Design (no app code)
-- [ ] Study the three references together (Lazy Weather, Nothing X, Apple product pages): what exactly we take from each
-- [ ] Pick a new name (and check the domain is free)
+- [x] Study the three references together (Lazy Weather, Nothing X, Apple product pages): what exactly we take from each
+- [x] Install the Apple design skill in the project
+- [x] Pick a new name: **Lysen**
+- [ ] Check a domain for Lysen is free
+- [ ] Moodboard: pick a direction for the look (round 1: `design/moodboard-1/`, three directions)
 - [ ] Design the symbol (hope and progress, only grows)
 - [ ] Write the design rules (`DESIGN.md`, new): type, colours for light and dark, spacing, motion, sounds
 - [ ] Decide navigation
@@ -184,7 +188,6 @@ Each item goes through the full loop in section 2.
 
 ## 7. Open questions (we'll answer them when we get there)
 
-- New name?
 - Navigation: which tabs?
 - The symbol: what is it?
 - Journal: what's on a page?
