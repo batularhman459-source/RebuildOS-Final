@@ -142,7 +142,9 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 - [x] Pick a new name: **Lysen**
 - [ ] Check a domain for Lysen is free
 - [ ] Moodboard: pick a direction for the look (`design/moodboard/`: round 1 had three directions, too busy; round 2 "Warm light": good direction, but no time number first and no orange on black; round 3 "Your light": felt generic)
-- [ ] Interactive prototype: **Daylight + Instrument** (`design/prototypes/daylight-instrument/`): a wall lit like a room by a window that changes with the time of day and grows with your effort, plus tactile controls inspired by a keyboard click, the iPhone alarm wheel and a PC power button. Free fonts (Geist).
+- [ ] Interactive prototype: **Daylight + Instrument** (`design/prototypes/daylight-instrument/`): a wall lit like a room by a window that changes with the time of day and grows with your effort, plus tactile controls inspired by a keyboard click, the iPhone alarm wheel and a PC power button. Free fonts (Geist). Your verdict: not an app, but keep the sky that follows the time of day.
+- [ ] Apple-style app prototype (`design/prototypes/apple-today/`): the Today screen in Apple's design language, built with the Apple design skill: system font, large title, inset cards, floating glass tab bar, spring sheets (check-in, add task), focus that grows out of the Up next card, sky by time of day.
+- [ ] getdesign.md: connect it as a claude.ai connector, then pick a DESIGN.md to combine with the Apple design skill
 - [ ] Design the symbol (hope and progress, only grows)
 - [ ] Write the design rules (`DESIGN.md`, new): type, colours for light and dark, spacing, motion, sounds
 - [ ] Decide navigation
