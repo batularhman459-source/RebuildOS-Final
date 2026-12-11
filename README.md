@@ -7,9 +7,8 @@ A personal execution and recovery app. It helps you turn what matters into today
 ## Docs
 
 - [`docs/product-brief.md`](docs/product-brief.md): what we're building and why
-- [`DESIGN.md`](DESIGN.md): design system (read before writing UI)
+- [`docs/design-references/apple.md`](docs/design-references/apple.md): Apple design reference (from getdesign.md). The new `DESIGN.md` is written in the design phase.
 - [`docs/architecture.md`](docs/architecture.md): technical setup and build plan
-- [`docs/wireframes/journeys.html`](docs/wireframes/journeys.html): low-fidelity user journeys
 
 ## Run it
 
