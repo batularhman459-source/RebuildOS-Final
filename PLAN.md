@@ -141,7 +141,8 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 - [x] Install the Apple design skill in the project
 - [x] Pick a new name: **Lysen**
 - [ ] Check a domain for Lysen is free
-- [ ] Moodboard: pick a direction for the look (`design/moodboard/`: round 1 had three directions, too busy; round 2 "Warm light": good direction, but no time number first and no orange on black; round 3 "Your light": an orb made of your goals' colours)
+- [ ] Moodboard: pick a direction for the look (`design/moodboard/`: round 1 had three directions, too busy; round 2 "Warm light": good direction, but no time number first and no orange on black; round 3 "Your light": felt generic)
+- [ ] Interactive prototype: **Daylight + Instrument** (`design/prototypes/daylight-instrument/`): a wall lit like a room by a window that changes with the time of day and grows with your effort, plus tactile controls inspired by a keyboard click, the iPhone alarm wheel and a PC power button. Free fonts (Geist).
 - [ ] Design the symbol (hope and progress, only grows)
 - [ ] Write the design rules (`DESIGN.md`, new): type, colours for light and dark, spacing, motion, sounds
 - [ ] Decide navigation
