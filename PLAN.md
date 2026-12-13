@@ -1,7 +1,7 @@
 # PLAN.md — Lysen
 
 _Status: **approved on 11 Dec 2026.** We're in phase 1 (design)._
-_Last updated: 11 Dec 2026._
+_Last updated: 13 Dec 2026._
 
 This file is the one place where we write down **what we're building, why, and in what order.** If a decision changes, we change it here first, then in the app. The old docs (`docs/product-brief.md`, `docs/architecture.md`) describe the old app and are now **reference only**. The old design system and wireframes were removed on 11 Dec 2026 so the design phase starts clean (they're still in git history).
 
@@ -78,7 +78,7 @@ Other rules:
 | Guided "next" rules | In order: 1) a task for today with a time, 2) other tasks for today, 3) a habit due today, 4) the next task of the goal you've spent the least time on this week. "Something else" is always one tap away. |
 | Planning | Free and fast: today, any day ahead, or a whole week, done the evening before, in the morning or on Sunday. |
 | Adding | One text box plus tap-chips underneath (Today / Tomorrow / pick a date · goal · how long). Shorthand typing like `#school` maybe later. |
-| Motivation | **No streaks, no counters that reset.** A brand symbol that shows hope and progress — emotional, not a number. **It only ever grows or brightens; it never shrinks, dies or resets.** Designed in phase 1. |
+| Motivation | **No streaks, no counters that reset.** **The Lysen logo is the symbol** (chosen 13 Dec 2026): a tall shard and a rising shard forming an L. It shows hope and progress — emotional, not a number. Every day you show up, a little more light falls on it, from shadow to fully lit. **It only ever grows or brightens; it never shrinks, dies or resets.** The app icon always shows it fully lit. |
 | Journal | **In the beta.** What exactly it holds (one page a day? prompts? linked to the check-in?) is decided when we get to it. |
 | Coming back | After a break of any length: no guilt, "everything's fine", and a few easy tasks to restart. You pick them, or the app suggests them. |
 
@@ -141,7 +141,9 @@ Tick boxes as we go. A phase starts only when the one before it is done.
 - [ ] Study the Apple reference together: what exactly we take, and what we change for a phone app with light and dark
 - [x] Pick a new name: **Lysen**
 - [ ] Confirm `lysen.app` is free with a registrar (buy it in phase 5)
-- [ ] Design the symbol (hope and progress, only grows)
+- [x] Design the symbol: **the Lysen logo** (chosen 13 Dec 2026). Vector files in `docs/brand/`. The growth from shadow to fully lit is a first draft; we check it when we build Progress.
+- [ ] Check the logo on your iPhone at real icon size (does the curved tail still read?)
+- [ ] Quick search for apps with a similar logo before we lock it in
 - [ ] Write the design rules (`DESIGN.md`, new): type, colours for light and dark, spacing, motion, sounds
 - [ ] Decide navigation
 - [ ] Mockups of every screen in light and dark, one at a time, each approved by you
@@ -188,7 +190,6 @@ Each item goes through the full loop in section 2.
 ## 7. Open questions (we'll answer them when we get there)
 
 - Navigation: which tabs?
-- The symbol: what is it?
 - Journal: what's on a page?
 - Does "Okay" mean smaller versions only, or also fewer tasks?
 - What exactly counts as "a day you showed up"? (proposal in the Glossary)
