@@ -109,10 +109,8 @@ One word, one meaning. These are **proposals**; we confirm each one when we buil
 | **Time spent** | Minutes from the timer, added to the task's goal. |
 | **Focus** | The full-screen timer while you work on one task. |
 | **Log** | The screen for the check-in and your progress. |
-| **Done (%)** | On Today: planned minutes of finished tasks ÷ planned minutes of all today's tasks. A task with no length counts as 15 min. _(proposal)_ |
-| **Tasks (1/5)** | On Today: tasks finished ÷ tasks for today. _(proposal)_ |
+| **Done (1 of 5)** | On Today: tasks finished out of all today's tasks. The only progress number on Today. _(proposal)_ |
 | **Left** | On Today: total planned length of the tasks not done yet. _(proposal)_ |
-| **Block** | On Today: the time window you're in now (the running task, or a planned task's start to end), or "Free → 16:00" until the next one. _(proposal)_ |
 | **Context** | A short tag on a task (School, Client, Health, Personal), typed as `#school`. Until Goals exist, it stands in for the goal. _(proposal)_ |
 | **A day you showed up** | Any day with at least one of: a timed minute, a task done, a habit ticked. Small effort counts. _(proposal)_ |
 
