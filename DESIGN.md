@@ -22,10 +22,10 @@ Support both themes seamlessly via CSS variables or Tailwind semantic tokens. Us
 | :--- | :--- | :--- | :--- |
 | `--bg-canvas` | `#FFFFFF` | `#000000` | Main page background |
 | `--bg-surface` | `#FAFAFA` | `#0A0A0A` | Elevated containers, panels, modals |
-| `--bg-hover` | `#F4F4F5` | `#141414` | Interactive row/button hover state |
-| `--border-subtle` | `#EAEAEA` | `rgba(255, 255, 255, 0.08)` | List dividers, table hairlines |
-| `--border-default` | `#D4D4D8` | `rgba(255, 255, 255, 0.14)` | Card outlines, inputs, secondary buttons |
-| `--border-strong` | `#A1A1AA` | `rgba(255, 255, 255, 0.28)` | Active inputs, focused state |
+| `--bg-hover` | `#F4F4F5` | `#111111` | Interactive row/button hover state |
+| `--border-subtle` | `#EDEDEE` | `rgba(255, 255, 255, 0.07)` | List dividers, table hairlines |
+| `--border-default` | `#DFDFE2` | `rgba(255, 255, 255, 0.12)` | Card outlines, inputs, secondary buttons |
+| `--border-strong` | `#A1A1AA` | `rgba(255, 255, 255, 0.24)` | Active inputs, focused state |
 | `--text-primary` | `#09090B` | `#EDEDED` | Headlines, active tasks, primary data |
 | `--text-secondary` | `#52525B` | `#888888` | Labels, descriptions, inactive items |
 | `--text-muted` | `#A1A1AA` | `#555555` | Timestamps, keyboard hints, placeholders |

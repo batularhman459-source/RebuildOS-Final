@@ -8,8 +8,8 @@
   --bg-canvas: #ffffff;
   --bg-surface: #fafafa;
   --bg-hover: #f4f4f5;
-  --border-subtle: #eaeaea;
-  --border-default: #d4d4d8;
+  --border-subtle: #ededee;
+  --border-default: #dfdfe2;
   --border-strong: #a1a1aa;
   --text-primary: #09090b;
   --text-secondary: #52525b;
@@ -24,10 +24,10 @@
 .dark {
   --bg-canvas: #000000;
   --bg-surface: #0a0a0a;
-  --bg-hover: #141414;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.28);
+  --bg-hover: #111111;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
   --text-primary: #ededed;
   --text-secondary: #888888;
   --text-muted: #555555;
