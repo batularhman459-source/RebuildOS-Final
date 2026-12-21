@@ -203,7 +203,7 @@ export default function Today() {
 
       <main className="mx-auto max-w-[640px] px-5 pt-6 pb-24">
         <h1 className="sr-only">Today</h1>
-        <p className="text-[15px] leading-5 text-fg-2">
+        <p className="text-[13px] leading-5 text-fg-2">
           {now ? <time dateTime={now.toISOString().slice(0, 10)}>{dateFormat.format(now)}</time> : " "}
         </p>
 
@@ -280,7 +280,7 @@ function TopBar({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleThe
   return (
     <header>
       <nav className="mx-auto flex h-14 max-w-[640px] items-center gap-6 px-5" aria-label="Main">
-        <span className="text-[17px] leading-6 font-semibold">Lysen</span>
+        <span className="font-display text-[18px] leading-6 font-medium">Lysen</span>
         <div className="flex items-center gap-4 text-[15px] leading-5">
           <a href="/" aria-current="page" className="text-fg">
             Today
@@ -306,36 +306,60 @@ function TopBar({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleThe
 
 /* ---------- hero: the next task ---------- */
 
+/** Pixel-font number. Each digit gets a fixed-width box so a live timer doesn't jump. */
+function PixelNumber({ value, label, live }: { value: string; label: string; live: boolean }) {
+  return (
+    <span role="timer" aria-label={label} className={`font-pixel text-[36px] leading-none ${live ? "text-fg" : "text-fg-2"}`}>
+      {value.split("").map((c, i) =>
+        /\d/.test(c) ? (
+          <span key={i} aria-hidden="true" className="inline-block w-[0.7em] text-center">
+            {c}
+          </span>
+        ) : (
+          <span key={i} aria-hidden="true">
+            {c}
+          </span>
+        ),
+      )}
+    </span>
+  );
+}
+
 function Hero({ task, now, onPrimary }: { task: Task; now: Date | null; onPrimary: () => void }) {
   const running = task.status === "active" && task.startedAt !== null;
   const nowMs = now?.getTime() ?? Date.now();
   const start = running ? clock(new Date(task.startedAt!)) : task.at;
 
+  // The big number: the planned length before you start ("25:00", in grey so the title and
+  // Start come first), the time worked while running (in primary, because it's live).
+  const big = running ? elapsed(nowMs - task.startedAt!) : task.minutes !== null ? `${pad(task.minutes)}:00` : null;
+  // The meta line leaves out the length when the big number already shows it.
+  const metaMinutes = running && task.minutes !== null ? formatDuration(task.minutes) : null;
+
   return (
     <section aria-labelledby="next-title" className="mt-10">
-      <p className="text-[13px] leading-5 text-fg-3">
-        {running ? (
-          <>
-            In progress · <time className="tabular-nums">{elapsed(nowMs - task.startedAt!)}</time>
-          </>
-        ) : (
-          "Next"
-        )}
-      </p>
-      <h2 id="next-title" className="mt-2 text-[32px] leading-10 font-semibold tracking-[-0.02em] text-fg">
+      <p className="text-[13px] leading-5 text-fg-3">{running ? "In progress" : "Next"}</p>
+      <h2 id="next-title" className="mt-2 font-display text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-fg">
         {task.title}
       </h2>
-      <p className="mt-2 text-[15px] leading-5 text-fg-2 tabular-nums">
-        {metaLine(start, task.minutes !== null ? formatDuration(task.minutes) : null, task.context)}
-      </p>
-      <button
-        type="button"
-        onClick={onPrimary}
-        title={running ? "Complete (S)" : "Start (S)"}
-        className="mt-6 h-11 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent transition-opacity hover:opacity-85"
-      >
-        {running ? "Complete" : "Start"}
-      </button>
+      <p className="mt-3 text-[15px] leading-5 text-fg-2">{metaLine(start, metaMinutes, task.context)}</p>
+      <div className={`mt-8 flex items-center gap-4 ${big ? "justify-between" : "justify-end"}`}>
+        {big && (
+          <PixelNumber
+            value={big}
+            label={running ? `${big} worked` : `Planned length ${formatDuration(task.minutes!)}`}
+            live={running}
+          />
+        )}
+        <button
+          type="button"
+          onClick={onPrimary}
+          title={running ? "Complete (S)" : "Start (S)"}
+          className="h-11 shrink-0 rounded-full bg-accent px-7 text-[15px] font-medium text-on-accent transition-opacity hover:opacity-85"
+        >
+          {running ? "Complete" : "Start"}
+        </button>
+      </div>
     </section>
   );
 }
@@ -453,7 +477,7 @@ function TaskRow({
       </div>
 
       {task.at && (
-        <time className={`shrink-0 text-[15px] leading-5 tabular-nums ${done ? "text-fg-3" : "text-fg-2"}`}>{task.at}</time>
+        <time className={`shrink-0 text-[13px] leading-5 tabular-nums ${done ? "text-fg-3" : "text-fg-2"}`}>{task.at}</time>
       )}
 
       {/* Desktop: "…" appears on hover or keyboard focus. Touch: hidden, the row's long press opens the menu. */}

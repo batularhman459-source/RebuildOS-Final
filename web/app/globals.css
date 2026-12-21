@@ -3,7 +3,8 @@
 /* Dark mode is a class on <html>, set by the theme toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Today screen palette: pure grayscale. Light first, dark (default) below. */
+/* Colour tokens: pure grayscale. Light first, dark (default) below.
+   The primary button uses the primary text colour with inverted text. */
 :root {
   --bg-canvas: #ffffff;
   --bg-surface: #ffffff; /* menus */
@@ -12,8 +13,8 @@
   --text-primary: #171717;
   --text-secondary: #666666;
   --text-tertiary: #8f8f8f;
-  --accent-solid: #171717;
-  --accent-text: #ffffff;
+  --accent-solid: var(--text-primary);
+  --accent-text: var(--bg-canvas);
   color-scheme: light;
 }
 
@@ -25,8 +26,8 @@
   --text-primary: #ededed;
   --text-secondary: #a1a1a1;
   --text-tertiary: #666666;
-  --accent-solid: #ffffff;
-  --accent-text: #000000;
+  --accent-solid: var(--text-primary);
+  --accent-text: var(--bg-canvas);
   color-scheme: dark;
 }
 
@@ -40,7 +41,10 @@
   --color-fg-3: var(--text-tertiary);
   --color-accent: var(--accent-solid);
   --color-on-accent: var(--accent-text);
-  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Three fonts, one job each. */
+  --font-display: "Funnel Display", -apple-system, sans-serif; /* hero task title, wordmark */
+  --font-sans: "Host Grotesk", -apple-system, sans-serif; /* all UI text */
+  --font-pixel: "Geist Pixel", ui-monospace, monospace; /* large numbers only, 18px and up */
 }
 
 body {
@@ -48,7 +52,7 @@ body {
   color: var(--text-primary);
 }
 
-/* Times and counts line up: tabular figures, no monospace. */
+/* Times line up where the font supports tabular figures. */
 time {
   font-variant-numeric: tabular-nums;
 }
