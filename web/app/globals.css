@@ -3,48 +3,54 @@
 /* Dark mode is a class on <html>, set by the theme toggle. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Colour tokens: pure grayscale. Light first, dark (default) below.
-   The primary button uses the primary text colour with inverted text. */
+/* Colour tokens: warm greys. Light first, dark (default) below.
+   The next-task card is the one filled surface; it inverts against the page. */
 :root {
-  --bg-canvas: #ffffff;
-  --bg-surface: #ffffff; /* menus */
-  --divider: #eaeaea;
-  --track: #eaeaea;
-  --text-primary: #171717;
-  --text-secondary: #666666;
-  --text-tertiary: #8f8f8f;
-  --accent-solid: var(--text-primary);
-  --accent-text: var(--bg-canvas);
+  --bg-canvas: #f4f1ec;
+  --divider: #e2ddd5;
+  --track: #dedad3; /* empty logo */
+  --text-primary: #161514;
+  --text-secondary: #55524d;
+  --text-tertiary: #6b6863;
+  --card-bg: #1a1918;
+  --card-text: #f1ede6;
+  --card-secondary: #aba79f;
+  --card-button-bg: #f1ede6;
+  --card-button-text: #1a1918;
   color-scheme: light;
 }
 
 .dark {
-  --bg-canvas: #000000;
-  --bg-surface: #0a0a0a;
-  --divider: #1a1a1a;
-  --track: #1f1f1f;
-  --text-primary: #ededed;
-  --text-secondary: #a1a1a1;
-  --text-tertiary: #666666;
-  --accent-solid: var(--text-primary);
-  --accent-text: var(--bg-canvas);
+  --bg-canvas: #141414;
+  --divider: #262523;
+  --track: #2c2b29;
+  --text-primary: #edebe7;
+  --text-secondary: #b3b0aa;
+  --text-tertiary: #8a8781;
+  --card-bg: #ece7df;
+  --card-text: #161514;
+  --card-secondary: #5e5a54;
+  --card-button-bg: #161514;
+  --card-button-text: #ece7df;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
   --color-divider: var(--divider);
   --color-track: var(--track);
   --color-fg: var(--text-primary);
   --color-fg-2: var(--text-secondary);
   --color-fg-3: var(--text-tertiary);
-  --color-accent: var(--accent-solid);
-  --color-on-accent: var(--accent-text);
+  --color-card: var(--card-bg);
+  --color-card-fg: var(--card-text);
+  --color-card-fg-2: var(--card-secondary);
+  --color-card-button: var(--card-button-bg);
+  --color-on-card-button: var(--card-button-text);
   /* Three fonts, one job each. */
-  --font-display: "Funnel Display", -apple-system, sans-serif; /* hero task title, wordmark */
+  --font-display: "Funnel Display", -apple-system, sans-serif; /* next-task title only */
   --font-sans: "Host Grotesk", -apple-system, sans-serif; /* all UI text */
-  --font-pixel: "Geist Pixel", ui-monospace, monospace; /* large numbers only, 18px and up */
+  --font-pixel: "Geist Pixel", ui-monospace, monospace; /* large numbers only, 18px and up, never words */
 }
 
 body {

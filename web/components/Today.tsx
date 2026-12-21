@@ -201,25 +201,22 @@ export default function Today() {
     <div className="min-h-dvh bg-canvas text-fg">
       <TopBar theme={theme} onToggleTheme={toggleTheme} />
 
-      <main className="mx-auto max-w-[640px] px-5 pt-6 pb-24">
+      <main className="mx-auto max-w-[640px] px-5 pt-5 pb-24">
         <h1 className="sr-only">Today</h1>
+        {/* No streak on the right: the app doesn't track one. */}
         <p className="text-[13px] leading-5 text-fg-2">
           {now ? <time dateTime={now.toISOString().slice(0, 10)}>{dateFormat.format(now)}</time> : " "}
         </p>
 
-        {next ? (
-          <Hero task={next} now={now} onPrimary={primaryAction} />
-        ) : (
-          <p className="mt-10 text-[15px] leading-5 text-fg-2">Nothing left for today</p>
-        )}
+        <DayMark done={done.length} total={ordered.length} leftMinutes={leftMinutes} />
 
-        {ordered.length > 0 && <Progress done={done.length} total={ordered.length} leftMinutes={leftMinutes} />}
+        {next && <NextCard task={next} now={now} onPrimary={primaryAction} />}
 
-        <section aria-labelledby="later-label" className="mt-12">
-          <h2 id="later-label" className="text-[13px] leading-5 text-fg-3">
+        <section aria-labelledby="later-label" className="mt-8">
+          <h2 id="later-label" className="sr-only">
             Later today
           </h2>
-          <ul className="mt-2">
+          <ul>
             {later.map((t) => (
               <TaskRow key={t.id} {...rowProps(t)} />
             ))}
@@ -274,13 +271,32 @@ export default function Today() {
   );
 }
 
+/* ---------- the Lysen mark ---------- */
+
+// The two shapes of docs/brand/lysen-mark-*.svg, in solid colour; the viewBox is cropped to them.
+const MARK_VIEWBOX = { x: 5, y: 9.8, w: 90, h: 80.4 };
+const MARK_PATHS = [
+  "M8.2 39.1 L42.1 9.8 L42.1 56.9 L8.2 79.4 Z",
+  "M47.9 57.9 L95 57.9 L63.2 80.7 L32.8 81.2 Q18 81.5 5 90.2 Z",
+];
+const markViewBox = `${MARK_VIEWBOX.x} ${MARK_VIEWBOX.y} ${MARK_VIEWBOX.w} ${MARK_VIEWBOX.h}`;
+const MarkShapes = () => (
+  <>
+    {MARK_PATHS.map((d) => (
+      <path key={d} d={d} />
+    ))}
+  </>
+);
+
 /* ---------- header ---------- */
 
 function TopBar({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleTheme: () => void }) {
   return (
     <header>
-      <nav className="mx-auto flex h-14 max-w-[640px] items-center gap-6 px-5" aria-label="Main">
-        <span className="font-display text-[18px] leading-6 font-medium">Lysen</span>
+      <nav className="mx-auto flex h-11 max-w-[640px] items-center gap-6 px-5" aria-label="Main">
+        <svg width="22" height="20" viewBox={markViewBox} className="shrink-0 fill-fg" role="img" aria-label="Lysen">
+          <MarkShapes />
+        </svg>
         <div className="flex items-center gap-4 text-[15px] leading-5">
           <a href="/" aria-current="page" className="text-fg">
             Today
@@ -295,93 +311,123 @@ function TopBar({ theme, onToggleTheme }: { theme: "light" | "dark"; onToggleThe
           type="button"
           onClick={onToggleTheme}
           aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="-mr-2 ml-auto flex h-10 w-10 items-center justify-center text-fg-2 transition-colors hover:text-fg"
+          className="-mr-3 ml-auto flex h-11 w-11 items-center justify-center text-fg-2 transition-colors hover:text-fg"
         >
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          <SunIcon />
         </button>
       </nav>
     </header>
   );
 }
 
-/* ---------- hero: the next task ---------- */
+/* ---------- hero: the mark fills up as the day gets done ---------- */
 
-/** Pixel-font number. Each digit gets a fixed-width box so a live timer doesn't jump. */
-function PixelNumber({ value, label, live }: { value: string; label: string; live: boolean }) {
+/** Pixel-font number. Each digit gets a fixed-width box so a changing number doesn't jump. */
+function PixelDigits({ value }: { value: string }) {
   return (
-    <span role="timer" aria-label={label} className={`font-pixel text-[36px] leading-none ${live ? "text-fg" : "text-fg-2"}`}>
+    <>
       {value.split("").map((c, i) =>
         /\d/.test(c) ? (
-          <span key={i} aria-hidden="true" className="inline-block w-[0.7em] text-center">
+          <span key={i} className="inline-block w-[0.7em] text-center">
             {c}
           </span>
         ) : (
-          <span key={i} aria-hidden="true">
-            {c}
-          </span>
+          <span key={i}>{c}</span>
         ),
       )}
-    </span>
+    </>
   );
 }
 
-function Hero({ task, now, onPrimary }: { task: Task; now: Date | null; onPrimary: () => void }) {
-  const running = task.status === "active" && task.startedAt !== null;
-  const nowMs = now?.getTime() ?? Date.now();
-  const start = running ? clock(new Date(task.startedAt!)) : task.at;
-
-  // The big number: the planned length before you start ("25:00", in grey so the title and
-  // Start come first), the time worked while running (in primary, because it's live).
-  const big = running ? elapsed(nowMs - task.startedAt!) : task.minutes !== null ? `${pad(task.minutes)}:00` : null;
-  // The meta line leaves out the length when the big number already shows it.
-  const metaMinutes = running && task.minutes !== null ? formatDuration(task.minutes) : null;
+function DayMark({ done, total, leftMinutes }: { done: number; total: number; leftMinutes: number }) {
+  const share = total > 0 ? done / total : 0;
+  const { x, y, w, h } = MARK_VIEWBOX;
+  const caption =
+    total === 0 ? "Nothing planned today" : done === total ? "All done today" : metaLine("done today", leftMinutes > 0 ? `${formatDuration(leftMinutes)} left` : null);
 
   return (
-    <section aria-labelledby="next-title" className="mt-10">
-      <p className="text-[13px] leading-5 text-fg-3">{running ? "In progress" : "Next"}</p>
-      <h2 id="next-title" className="mt-2 font-display text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-fg">
-        {task.title}
-      </h2>
-      <p className="mt-3 text-[15px] leading-5 text-fg-2">{metaLine(start, metaMinutes, task.context)}</p>
-      <div className={`mt-8 flex items-center gap-4 ${big ? "justify-between" : "justify-end"}`}>
-        {big && (
-          <PixelNumber
-            value={big}
-            label={running ? `${big} worked` : `Planned length ${formatDuration(task.minutes!)}`}
-            live={running}
-          />
-        )}
-        <button
-          type="button"
-          onClick={onPrimary}
-          title={running ? "Complete (S)" : "Start (S)"}
-          className="h-11 shrink-0 rounded-full bg-accent px-7 text-[15px] font-medium text-on-accent transition-opacity hover:opacity-85"
-        >
-          {running ? "Complete" : "Start"}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- progress ---------- */
-
-function Progress({ done, total, leftMinutes }: { done: number; total: number; leftMinutes: number }) {
-  return (
-    <section aria-label="Progress" className="mt-12">
-      <div
+    <section aria-label="Today's progress" className="mt-10 flex flex-col items-center">
+      <svg
+        width="176"
+        height="157"
+        viewBox={markViewBox}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}
         aria-label={`${done} of ${total} tasks done`}
-        className="h-[2px] bg-track"
       >
-        <div className="h-full bg-fg transition-[width] duration-300" style={{ width: `${(done / total) * 100}%` }} />
+        <defs>
+          <clipPath id="lysen-fill">
+            {/* Full-height rect slid down; what's left inside the mark is the done share, from the bottom up. */}
+            <rect
+              x={x}
+              y={y}
+              width={w}
+              height={h}
+              style={{ transform: `translateY(${(1 - share) * h}px)` }}
+              className="transition-transform duration-[600ms] ease-in-out motion-reduce:transition-none"
+            />
+          </clipPath>
+        </defs>
+        <g className="fill-track">
+          <MarkShapes />
+        </g>
+        <g className="fill-fg" clipPath="url(#lysen-fill)">
+          <MarkShapes />
+        </g>
+      </svg>
+      {total > 0 && (
+        <p className="mt-7 font-pixel text-[44px] leading-none text-fg" aria-hidden="true">
+          <PixelDigits value={`${done}/${total}`} />
+        </p>
+      )}
+      <p className="mt-[10px] text-[13px] leading-5 text-fg-2">{caption}</p>
+    </section>
+  );
+}
+
+/* ---------- the next task: the one filled card ---------- */
+
+function NextCard({ task, now, onPrimary }: { task: Task; now: Date | null; onPrimary: () => void }) {
+  const running = task.status === "active" && task.startedAt !== null;
+  const nowMs = now?.getTime() ?? Date.now();
+
+  // The big number: the planned length before you start, the time worked while running.
+  const big = running ? elapsed(nowMs - task.startedAt!) : task.minutes !== null ? `${pad(task.minutes)}:00` : null;
+  // The meta line leaves out the length when the big number already shows it.
+  const meta = running
+    ? metaLine(`Started ${clock(new Date(task.startedAt!))}`, task.minutes !== null ? formatDuration(task.minutes) : null, task.context)
+    : metaLine(task.at, task.context);
+
+  return (
+    <section aria-labelledby="next-title" className="mt-10 rounded-3xl bg-card p-5 text-card-fg">
+      <h2 id="next-title" className="font-display text-[28px] leading-[1.1] font-medium tracking-[-0.02em]">
+        <span className="sr-only">{running ? "In progress: " : "Next: "}</span>
+        {task.title}
+      </h2>
+      {meta && <p className="mt-2 text-[15px] leading-5 text-card-fg-2">{meta}</p>}
+      <div className={`mt-6 flex items-center gap-4 ${big ? "justify-between" : "justify-end"}`}>
+        {big && (
+          <span
+            role="timer"
+            aria-label={running ? `${big} worked` : `Planned length ${formatDuration(task.minutes!)}`}
+            className={`font-pixel text-[30px] leading-none ${running ? "text-card-fg" : "text-card-fg-2"}`}
+          >
+            <span aria-hidden="true">
+              <PixelDigits value={big} />
+            </span>
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={onPrimary}
+          title={running ? "Complete (S)" : "Start (S)"}
+          className="h-11 shrink-0 rounded-full bg-card-button px-7 text-[15px] font-medium text-on-card-button transition-opacity hover:opacity-85"
+        >
+          {running ? "Complete" : "Start"}
+        </button>
       </div>
-      <p className="mt-3 text-[13px] leading-5 text-fg-2 tabular-nums">
-        {metaLine(`${done} of ${total} done`, leftMinutes > 0 ? `${formatDuration(leftMinutes)} left` : null)}
-      </p>
     </section>
   );
 }
@@ -495,7 +541,7 @@ function TaskRow({
       </button>
 
       {menuOpen && (
-        <div role="menu" className="absolute top-[calc(100%-4px)] right-0 z-10 w-44 rounded-xl border border-divider bg-surface p-1 text-[15px]">
+        <div role="menu" className="absolute top-[calc(100%-4px)] right-0 z-10 w-44 rounded-xl border border-divider bg-canvas p-1 text-[15px]">
           {!done && !running && <MenuItem onClick={onStart}>Start</MenuItem>}
           <MenuItem onClick={onToggle}>{done ? "Mark not done" : "Mark done"}</MenuItem>
           <MenuItem onClick={onDelete}>Delete</MenuItem>
@@ -550,13 +596,6 @@ function SunIcon() {
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="4" strokeWidth="1.5" {...icon} />
       <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" strokeWidth="1.5" {...icon} />
-    </svg>
-  );
-}
-function MoonIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" strokeWidth="1.5" {...icon} />
     </svg>
   );
 }

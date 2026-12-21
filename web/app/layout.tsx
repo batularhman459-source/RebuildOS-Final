@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 // Fonts are self-hosted from npm (@fontsource); nothing loads from Google.
-import "@fontsource/funnel-display/500.css"; // titles: hero task + wordmark
+import "@fontsource/funnel-display/500.css"; // next-task title only
 import "@fontsource/host-grotesk/400.css"; // UI
 import "@fontsource/host-grotesk/500.css"; // UI emphasis (buttons)
 import "@fontsource/geist-pixel/400.css"; // large numbers only
